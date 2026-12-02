@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Istu Amlu Baihaqqi — Web Developer</title>
-<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 8 web projects with live demos: React, Node.js, Next.js, Laravel.">
+<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 9 web projects with live demos: React, Node.js, Next.js, Laravel.">
 <meta property="og:title" content="Istu Amlu Baihaqqi — Web Developer">
 <meta property="og:description" content="Web developer full-stack · Teknik Informatika Universitas Bina Darma. Lihat proyek & demo live.">
 <meta property="og:image" content="img/foto.jpg">
@@ -99,7 +99,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
 .project{--g:linear-gradient(160deg,#ffc56b,#a7d6f7 34%,#5a3bd6 72%,#a9a6ff);counter-increment:p;position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center;padding:34px 92px 34px 34px;border-radius:120px 26px 26px 26px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box;border:3px solid transparent}
 .project:nth-child(3n+2){--g:linear-gradient(160deg,#c9f66b,#4a9a2c 34%,#f0605c 70%,#a9a6ff)}
 .project:nth-child(3n){--g:linear-gradient(160deg,#f6948c,#ffc56b 36%,#3fd8cf 70%,#4f92f5)}
-.project::after{content:counter(p,decimal-leading-zero) " / 08";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
+.project::after{content:counter(p,decimal-leading-zero) " / 09";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
   position:absolute;inset:-3px -3px -3px auto;width:62px;display:grid;place-items:center;writing-mode:vertical-rl;border-radius:0 26px 26px 0;background:var(--g);color:#111;font:800 1.25rem/1 var(--display);font-stretch:125%}
 .media{position:relative;padding:0 6% 6% 0}
 .shot{display:block;border-radius:14px;overflow:hidden;background:#222}
@@ -287,8 +287,8 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   <div class="wrap">
     <div class="head reveal"><h2>So far, in numbers</h2></div>
     <div class="facts">
-      <div><b class="num" data-n="8">8</b><span>web projects</span></div>
-      <div><b class="num" data-n="7">7</b><span>live demos</span></div>
+      <div><b class="num" data-n="9">9</b><span>web projects</span></div>
+      <div><b class="num" data-n="8">8</b><span>live demos</span></div>
       <div><b class="num" data-n="2">2</b><span>IT internships</span></div>
     </div>
   </div>
@@ -299,34 +299,9 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
     <div class="head reveal">
       <div class="eyebrow">Projects</div>
       <h2>Things I've built</h2>
-      <p>Every project was built from scratch, and seven of them have a live demo you can try right now.</p>
+      <p>Every project was built from scratch, and eight of them have a live demo you can try right now.</p>
     </div>
     <div class="projects">
-
-      <article class="project reveal" id="p-rekrutku">
-        <div class="media">
-        <a class="shot" href="https://rekrutku.vercel.app/" target="_blank" rel="noopener" aria-label="Open demo: Rekrutku">
-          <div class="bar"><span>rekrutku.vercel.app</span></div>
-          <div class="img"><img src="img/rekrutku-desktop.jpg" alt="Rekrutku candidate board" loading="lazy" width="1600" height="1000"></div>
-        </a>
-        <div class="phone" aria-hidden="true" style="--sb:#f4f6ff"><img src="img/rekrutku-hp.jpg" alt="" loading="lazy"></div>
-        </div>
-        <div>
-          <div class="meta"><span class="tag live">Live demo</span>Recruitment · AI</div>
-          <h3>Rekrutku</h3>
-          <p>Recruitment app for small businesses. Applicants upload a CV through one link, and every CV gets a score from 0 to 100.</p>
-          <ul>
-            <li>Each score lists which job requirements the CV meets and which are missing</li>
-            <li>Drag-and-drop candidate board with HR notes; new applicants show up without a refresh</li>
-            <li>Demo account needs no sign-up. It scores CVs by keyword, and the Claude API is available as a second mode</li>
-          </ul>
-          <div class="stack"><span>Next.js 16</span><span>TypeScript</span><span>Supabase</span><span>Tailwind</span><span>Claude API</span></div>
-          <div class="links">
-            <a class="btn primary" href="https://rekrutku.vercel.app/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
-            <a class="btn" href="https://github.com/istu2174/rekrutku" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
-          </div>
-        </div>
-      </article>
 
       <article class="project reveal" id="p-crypto">
         <div class="media">
@@ -349,6 +324,56 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
           <div class="links">
             <a class="btn primary" href="https://crypto-risk-assessment.vercel.app/" data-wake="https://crypto-risk-assessment.onrender.com/health" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
             <a class="btn" href="https://github.com/istu2174/crypto-risk-assessment" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-selaya">
+        <div class="media">
+        <a class="shot" href="https://selaya.vercel.app/" target="_blank" rel="noopener" aria-label="Open demo: Selaya">
+          <div class="bar"><span>selaya.vercel.app</span></div>
+          <div class="img"><img src="img/selaya-desktop.jpg" alt="Selaya collection page with 3D clothes on a rail" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#1b1b1b"><img src="img/selaya-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Online shop · 3D</div>
+          <h3>Selaya</h3>
+          <p>Online shop for gamis and women's clothing. Customers pick a colour and size, see the shipping cost, and pay without waiting for a chat reply.</p>
+          <ul>
+            <li>The clothes on the rail are 3D models made with a cloth simulation I run offline; devices without WebGL get drawings</li>
+            <li>Stock is kept per colour and size, and an order holds it for 60 minutes</li>
+            <li>Admin panel for products, orders, returns, vouchers, and shipping rates. Payment is simulated, so no real money moves</li>
+          </ul>
+          <div class="stack"><span>Next.js 16</span><span>TypeScript</span><span>PostgreSQL</span><span>Three.js</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://selaya.vercel.app/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/selaya" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-rekrutku">
+        <div class="media">
+        <a class="shot" href="https://rekrutku.vercel.app/" target="_blank" rel="noopener" aria-label="Open demo: Rekrutku">
+          <div class="bar"><span>rekrutku.vercel.app</span></div>
+          <div class="img"><img src="img/rekrutku-desktop.jpg" alt="Rekrutku candidate board" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#f4f6ff"><img src="img/rekrutku-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Recruitment · AI</div>
+          <h3>Rekrutku</h3>
+          <p>Recruitment app for small businesses. Applicants upload a CV through one link, and every CV gets a score from 0 to 100.</p>
+          <ul>
+            <li>Each score lists which job requirements the CV meets and which are missing</li>
+            <li>Drag-and-drop candidate board with HR notes; new applicants show up without a refresh</li>
+            <li>Demo account needs no sign-up. It scores CVs by keyword, and the Claude API is available as a second mode</li>
+          </ul>
+          <div class="stack"><span>Next.js 16</span><span>TypeScript</span><span>Supabase</span><span>Tailwind</span><span>Claude API</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://rekrutku.vercel.app/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/rekrutku" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
           </div>
         </div>
       </article>
@@ -814,7 +839,12 @@ document.querySelectorAll('[data-wake]').forEach(a => a.addEventListener('click'
 // Ganti bahasa EN/ID: tukar teks node yang ada di kamus. Default Inggris, pilihan disimpan di browser.
 const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
-"Every project was built from scratch, and seven of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan tujuh di antaranya punya demo live yang bisa langsung dicoba.",
+"Every project was built from scratch, and eight of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan delapan di antaranya punya demo live yang bisa langsung dicoba.",
+"Online shop · 3D": "Toko online · 3D",
+"Online shop for gamis and women's clothing. Customers pick a colour and size, see the shipping cost, and pay without waiting for a chat reply.": "Toko online gamis dan pakaian wanita. Pembeli memilih warna dan ukuran, melihat ongkir, lalu membayar tanpa menunggu balasan chat.",
+"The clothes on the rail are 3D models made with a cloth simulation I run offline; devices without WebGL get drawings": "Baju di rak adalah model 3D dari simulasi kain yang dijalankan offline; perangkat tanpa WebGL mendapat gambar biasa",
+"Stock is kept per colour and size, and an order holds it for 60 minutes": "Stok dicatat per warna dan ukuran, dan pesanan menahannya selama 60 menit",
+"Admin panel for products, orders, returns, vouchers, and shipping rates. Payment is simulated, so no real money moves": "Panel admin untuk produk, pesanan, retur, voucher, dan ongkir. Pembayarannya simulasi, jadi tidak ada uang sungguhan",
 "Recruitment · AI": "Rekrutmen · AI",
 "Recruitment app for small businesses. Applicants upload a CV through one link, and every CV gets a score from 0 to 100.": "Aplikasi rekrutmen untuk UMKM. Pelamar mengunggah CV lewat satu link, dan setiap CV diberi skor 0 sampai 100.",
 "Each score lists which job requirements the CV meets and which are missing": "Setiap skor menyebut syarat lowongan yang terpenuhi dan yang kurang",
