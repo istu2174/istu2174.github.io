@@ -45,14 +45,10 @@ h3{color:var(--ink);line-height:1.2}
 .menu a:hover{background:#33333b}
 .menu a.btn{background:#fff;color:#111}
 .menu a.btn:hover{background:#dedee8}
-.lang,.motion,.burger{flex:none;min-height:44px;border:0;border-radius:99px;background:rgba(20,20,20,.72);cursor:pointer}
+.lang,.burger{flex:none;min-height:44px;border:0;border-radius:99px;background:rgba(20,20,20,.72);cursor:pointer}
 .lang{display:inline-flex;align-items:center;gap:2px;padding:4px;font-size:.8rem;font-weight:600}
 .lang span{padding:7px 9px;border-radius:99px;color:#c6c6d0}
 html[lang=en] .lang .en,html[lang=id] .lang .id{background:#fff;color:#111}
-.motion{display:grid;place-items:center;width:44px}
-.motion svg{width:16px;height:16px;fill:#fff}
-.motion .play,.paused .motion .pause{display:none}
-.paused .motion .play{display:block}
 .burger{display:none;width:44px;align-items:center;justify-content:center}
 .burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:#fff;position:relative}
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}
@@ -240,7 +236,6 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   html{scroll-behavior:auto}
   *,*::before,*::after,::details-content{transition:none!important;animation:none!important}
   .js .reveal,.js .project.reveal{opacity:1;transform:none;filter:none}
-  .motion{display:none}
 }
 </style>
 </head>
@@ -268,7 +263,6 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
       <a class="btn primary" href="#kontak">Contact me</a>
     </nav>
     <button class="lang" id="lang" type="button" aria-label="Switch language / Ganti bahasa"><span class="en">EN</span><span class="id">ID</span></button>
-    <button class="motion" id="motion" type="button" aria-label="Pause background motion / Jeda animasi latar" aria-pressed="false" hidden><svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
   </div>
 </header>
 <div class="progress" aria-hidden="true"></div>
@@ -702,7 +696,7 @@ void main(){
   const secs = [...document.querySelectorAll('[data-art]')].map(el => ({el, pal: [...rgb[el.dataset.pal]]}));
   const texts = [...document.querySelectorAll('.hero h1,.role,.lead,.status,.head,.facts,.row,.skills,.tools,.cert,.contact,.foot .wrap')];
   const boxes = new Float32Array(48);
-  let U, raf = 0, clock = 0, last = 0, born = 0, dirty = true, paused = false;
+  let U, raf = 0, clock = 0, last = 0, born = 0, dirty = true;
 
   const init = () => {
     const prog = gl.createProgram();
@@ -719,7 +713,7 @@ void main(){
     kick();
   };
   const draw = now => {
-    const W = cv.clientWidth, H = cv.clientHeight, mid = innerHeight / 2, still = calm || paused;
+    const W = cv.clientWidth, H = cv.clientHeight, mid = innerHeight / 2;
     // section di tengah layar, dicampur dengan tetangganya selama satu layar penuh di sekitar batasnya
     const tops = secs.map(s => s.el.getBoundingClientRect().top);
     const i = Math.max(0, tops.findLastIndex(t => t <= mid));
@@ -727,7 +721,7 @@ void main(){
     let a = i, b = i, k = 0;
     if (i && past < .5 && past <= left) { a = i - 1; k = past + .5; }
     else if (left < .5) { b = i + 1; k = .5 - left; }
-    secs.forEach(s => { const to = rgb[s.el.dataset.pal]; s.pal.forEach((v, n) => s.pal[n] = still ? to[n] : v + (to[n] - v) * .1); });
+    secs.forEach(s => { const to = rgb[s.el.dataset.pal]; s.pal.forEach((v, n) => s.pal[n] = calm ? to[n] : v + (to[n] - v) * .1); });
     let n = 0;
     for (const el of texts) {
       const r = el.getBoundingClientRect();
@@ -746,12 +740,11 @@ void main(){
   const frame = now => {
     raf = 0;
     if (!U || gl.isContextLost()) return;
-    const still = calm || paused;
     if (dirty || now - last >= 30) { // diam cukup ~30fps, saat scroll ikut kecepatan layar
-      if (!still) clock += Math.min(now - last, 60);
+      if (!calm) clock += Math.min(now - last, 60);
       last = now; dirty = false; draw(now);
     }
-    if (!still) raf = requestAnimationFrame(frame);
+    if (!calm) raf = requestAnimationFrame(frame);
   };
   const kick = () => { dirty = true; raf ||= requestAnimationFrame(frame); };
   const fit = () => {
@@ -771,13 +764,6 @@ void main(){
     if (!d.open) return;
     skills.dataset.pal = d.dataset.pal; skills.className = 'c-' + d.dataset.pal; kick();
   }));
-  const btn = document.getElementById('motion');
-  btn.hidden = false;
-  btn.addEventListener('click', () => {
-    paused = !paused;
-    document.documentElement.classList.toggle('paused', paused);
-    btn.setAttribute('aria-pressed', paused); kick();
-  });
 })();
 
 // Server gratis Render tidur kalau sepi: bangunin di belakang layar begitu portofolio dibuka,
