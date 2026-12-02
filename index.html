@@ -204,6 +204,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   .menu a{padding:0 10px}
 }
 @media (max-width:860px){
+  .js .reveal{filter:none} /* blur pada kartu besar bikin scroll di HP tersendat */
   .burger{display:inline-flex}
   .brand{margin-right:auto}
   .menu{position:absolute;top:64px;left:var(--gut);right:var(--gut);display:none;flex-direction:column;align-items:stretch;gap:4px;padding:12px;border-radius:26px;background:#141414}
@@ -667,7 +668,7 @@ float heat(int S,vec2 p){
   float a=atan(p.y,p.x)/6.28318*46.+23.,h=h1(floor(a)+3.),r=length(p);
   float z=fract(h*9.+T*(.08+.16*h)+Y*.22),head=z*z*1.5+.1,len=.14+.6*z;
   float s=smoothstep(head-len,head,r)*(1.-smoothstep(head,head+.03,r)),w=1.-abs(fract(a)-.5)*2.;
-  return s*w*step(.25,h)*1.35+.16*smoothstep(.35,1.2,r);
+  return s*w*step(.25,h)*1.35*smoothstep(.02,.1,r)+.16*smoothstep(.35,1.2,r);
 }
 void main(){
   vec2 uv=gl_FragCoord.xy/R, p=(uv-.5)*vec2(min(R.x/R.y,2.4),1.);
@@ -696,7 +697,7 @@ void main(){
   const secs = [...document.querySelectorAll('[data-art]')].map(el => ({el, pal: [...rgb[el.dataset.pal]]}));
   const texts = [...document.querySelectorAll('.hero h1,.role,.lead,.status,.head,.facts,.row,.skills,.tools,.cert,.contact,.foot .wrap')];
   const boxes = new Float32Array(48);
-  let U, raf = 0, clock = 0, last = 0, born = 0, dirty = true;
+  let U, raf = 0, clock = 0, last = 0, born = 0, dirty = true, pace = 16, q = 1;
 
   const init = () => {
     const prog = gl.createProgram();
@@ -712,16 +713,18 @@ void main(){
     U = Object.fromEntries(['R', 'V', 'T', 'G', 'K', 'Y', 'S0', 'S1', 'C', 'D', 'B'].map(n => [n, gl.getUniformLocation(prog, n)]));
     kick();
   };
-  const draw = now => {
-    const W = cv.clientWidth, H = cv.clientHeight, mid = innerHeight / 2;
+  const draw = (now, dt) => {
+    // H = 100lvh: innerHeight berubah saat address bar HP sembunyi dan bikin motif loncat
+    const W = cv.clientWidth, H = cv.clientHeight, mid = H / 2;
     // section di tengah layar, dicampur dengan tetangganya selama satu layar penuh di sekitar batasnya
     const tops = secs.map(s => s.el.getBoundingClientRect().top);
     const i = Math.max(0, tops.findLastIndex(t => t <= mid));
-    const past = (mid - tops[i]) / innerHeight, left = i + 1 < secs.length ? (tops[i + 1] - mid) / innerHeight : 9;
+    const past = (mid - tops[i]) / H, left = i + 1 < secs.length ? (tops[i + 1] - mid) / H : 9;
     let a = i, b = i, k = 0;
     if (i && past < .5 && past <= left) { a = i - 1; k = past + .5; }
     else if (left < .5) { b = i + 1; k = .5 - left; }
-    secs.forEach(s => { const to = rgb[s.el.dataset.pal]; s.pal.forEach((v, n) => s.pal[n] = calm ? to[n] : v + (to[n] - v) * .1); });
+    const ease = 1 - Math.exp(-dt / 285);
+    secs.forEach(s => { const to = rgb[s.el.dataset.pal]; s.pal.forEach((v, n) => s.pal[n] = calm ? to[n] : v + (to[n] - v) * ease); });
     let n = 0;
     for (const el of texts) {
       const r = el.getBoundingClientRect();
@@ -731,7 +734,7 @@ void main(){
     born ||= now;
     gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.V, W, H);
-    gl.uniform1f(U.T, 10 + clock / 1000); gl.uniform1f(U.K, k); gl.uniform1f(U.Y, calm ? 0 : scrollY / innerHeight);
+    gl.uniform1f(U.T, 10 + clock / 1000); gl.uniform1f(U.K, k); gl.uniform1f(U.Y, calm ? 0 : scrollY / H);
     gl.uniform1f(U.G, calm ? 1 : 1 - (1 - Math.min(1, (now - born) / 1400)) ** 3);
     gl.uniform1i(U.S0, SHAPE[secs[a].el.dataset.art]); gl.uniform1i(U.S1, SHAPE[secs[b].el.dataset.art]);
     gl.uniform3fv(U.C, secs[a].pal); gl.uniform3fv(U.D, secs[b].pal); gl.uniform4fv(U.B, boxes);
@@ -740,15 +743,20 @@ void main(){
   const frame = now => {
     raf = 0;
     if (!U || gl.isContextLost()) return;
-    if (dirty || now - last >= 30) { // diam cukup ~30fps, saat scroll ikut kecepatan layar
-      if (!calm) clock += Math.min(now - last, 60);
-      last = now; dirty = false; draw(now);
+    if (dirty || now - last >= 7) { // tiap frame sampai 120Hz, di atas itu selang-seling
+      const dt = Math.min(now - last, 60);
+      if (!calm) {
+        clock += dt;
+        pace += (dt - pace) * .04;
+        if (pace > 26 && q > .6 && now - born > 3000) { q = Math.max(.6, q * .8); pace = 16; fit(); } // GPU lambat: turunkan resolusi
+      }
+      last = now; dirty = false; draw(now, dt);
     }
     if (!calm) raf = requestAnimationFrame(frame);
   };
   const kick = () => { dirty = true; raf ||= requestAnimationFrame(frame); };
   const fit = () => {
-    const s = Math.min(.5, 760 / cv.clientWidth); // gambarnya lembut, jadi resolusi rendah cukup
+    const s = Math.max(Math.min(.5, 760 / cv.clientWidth), Math.min(1.25, 760 / cv.clientWidth) * q); // di bawah ~1 garis tipis bergerigi di layar HP yang rapat
     cv.width = cv.clientWidth * s; cv.height = cv.clientHeight * s; kick();
   };
   new ResizeObserver(fit).observe(cv);
