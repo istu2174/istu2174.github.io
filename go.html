@@ -6,21 +6,22 @@
 <meta name="robots" content="noindex">
 <title>Membuka demo…</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800..900&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050505;--fg:#e2e2e2;--muted:#9a9a9a}
+:root{--bg:#1b1b1b;--fg:#a9a6ff;--muted:#dcdce4}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font-family:Poppins,system-ui,sans-serif;font-weight:300;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:"Hanken Grotesk",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;overflow:hidden}
+.ghost,h1{font-family:Archivo,"Arial Black",sans-serif;font-stretch:125%}
 .ghost{position:fixed;inset:auto 0 -4vw 0;font-weight:900;font-size:clamp(6rem,24vw,22rem);line-height:.85;white-space:nowrap;text-transform:uppercase;letter-spacing:-.04em;
-  background:linear-gradient(180deg,#5a5a5a,rgba(5,5,5,0) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+  background:linear-gradient(180deg,#5638d0,rgba(27,27,27,0) 80%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
 h1{font-weight:800;text-transform:uppercase;font-size:clamp(2rem,6vw,3.6rem);line-height:1;margin:22px 0 10px}
 p{color:var(--muted);max-width:420px;margin:0 auto}
-.spin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:3px solid #2a2a2a;border-top-color:var(--fg);animation:s 1s linear infinite}
+.spin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:3px solid #3a3a42;border-top-color:var(--fg);animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-.bar{width:min(320px,80vw);height:3px;background:#1d1d1d;border-radius:3px;margin:26px auto 0;overflow:hidden}
+.bar{width:min(320px,80vw);height:3px;background:#3a3a42;border-radius:3px;margin:26px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--fg);transition:width .8s ease}
-a{display:inline-block;margin-top:24px;padding:11px 24px;border:1.5px solid #d6d6d6;border-radius:999px;font-weight:600;font-size:.9rem;color:var(--fg);text-decoration:none}
-a:hover{background:#fff;color:#000}
+a{display:inline-block;margin-top:24px;padding:11px 24px;background:#fff;border-radius:999px;font-weight:600;font-size:.9rem;color:#111;text-decoration:none}
+a:hover{background:#dedee8}
 [hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>
