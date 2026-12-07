@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Istu Amlu Baihaqqi — Web Developer</title>
-<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 9 web projects with live demos: React, Node.js, Next.js, Laravel.">
+<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 10 web projects with live demos: React, Node.js, Next.js, Laravel.">
 <meta property="og:title" content="Istu Amlu Baihaqqi — Web Developer">
 <meta property="og:description" content="Web developer full-stack · Teknik Informatika Universitas Bina Darma. Lihat proyek & demo live.">
 <meta property="og:image" content="img/foto.jpg">
@@ -287,8 +287,8 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   <div class="wrap">
     <div class="head reveal"><h2>So far, in numbers</h2></div>
     <div class="facts">
-      <div><b class="num" data-n="9">9</b><span>web projects</span></div>
-      <div><b class="num" data-n="8">8</b><span>live demos</span></div>
+      <div><b class="num" data-n="10">10</b><span>web projects</span></div>
+      <div><b class="num" data-n="9">9</b><span>live demos</span></div>
       <div><b class="num" data-n="2">2</b><span>IT internships</span></div>
     </div>
   </div>
@@ -299,7 +299,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
     <div class="head reveal">
       <div class="eyebrow">Projects</div>
       <h2>Things I've built</h2>
-      <p>Every project was built from scratch, and eight of them have a live demo you can try right now.</p>
+      <p>Every project was built from scratch, and nine of them have a live demo you can try right now.</p>
     </div>
     <div class="projects">
 
@@ -324,6 +324,31 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
           <div class="links">
             <a class="btn primary" href="https://crypto-risk-assessment.vercel.app/" data-wake="https://crypto-risk-assessment.onrender.com/health" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
             <a class="btn" href="https://github.com/istu2174/crypto-risk-assessment" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-undangan">
+        <div class="media">
+        <a class="shot" href="https://istu2174.github.io/undangan/" target="_blank" rel="noopener" aria-label="Open demo: Undangan Digital">
+          <div class="bar"><span>istu2174.github.io/undangan</span></div>
+          <div class="img"><img src="img/undangan-desktop.jpg" alt="Digital invitation opening: a green arch with a gold monogram and white roses" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#f3f0e7"><img src="img/undangan-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Invitation · Motion</div>
+          <h3>Undangan Digital</h3>
+          <p>Digital invitation template for weddings, engagements, and birthdays. One data object fills the whole page, and the link picks the event type.</p>
+          <ul>
+            <li>A wax-seal envelope opens, then the camera flies through the arch into the card; reduced-motion users get a plain fade</li>
+            <li>RSVP posts to Google Sheets through an Apps Script web app (not connected in the demo), with a honeypot and a formula-injection guard</li>
+            <li>Guest names come from the link, gallery photos open with a View Transition, and every image is WebP</li>
+          </ul>
+          <div class="stack"><span>JavaScript</span><span>HTML/CSS</span><span>Canvas</span><span>Apps Script</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://istu2174.github.io/undangan/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/istu2174.github.io/tree/main/undangan" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
           </div>
         </div>
       </article>
@@ -839,7 +864,12 @@ document.querySelectorAll('[data-wake]').forEach(a => a.addEventListener('click'
 // Ganti bahasa EN/ID: tukar teks node yang ada di kamus. Default Inggris, pilihan disimpan di browser.
 const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
-"Every project was built from scratch, and eight of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan delapan di antaranya punya demo live yang bisa langsung dicoba.",
+"Every project was built from scratch, and nine of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan sembilan di antaranya punya demo live yang bisa langsung dicoba.",
+"Invitation · Motion": "Undangan · Motion",
+"Digital invitation template for weddings, engagements, and birthdays. One data object fills the whole page, and the link picks the event type.": "Template undangan digital untuk pernikahan, lamaran, dan ulang tahun. Satu objek data mengisi seluruh halaman, dan link menentukan jenis acaranya.",
+"A wax-seal envelope opens, then the camera flies through the arch into the card; reduced-motion users get a plain fade": "Amplop bersegel lilin terbuka, lalu kamera menembus lengkungan masuk ke kartu; pengguna reduced-motion mendapat transisi pudar biasa",
+"RSVP posts to Google Sheets through an Apps Script web app (not connected in the demo), with a honeypot and a formula-injection guard": "RSVP dikirim ke Google Sheets lewat web app Apps Script (belum disambungkan di demo), dengan honeypot dan pengaman formula injection",
+"Guest names come from the link, gallery photos open with a View Transition, and every image is WebP": "Nama tamu diambil dari link, foto galeri dibuka dengan View Transition, dan semua gambar berformat WebP",
 "Online shop · 3D": "Toko online · 3D",
 "Online shop for gamis and women's clothing. Customers pick a colour and size, see the shipping cost, and pay without waiting for a chat reply.": "Toko online gamis dan pakaian wanita. Pembeli memilih warna dan ukuran, melihat ongkir, lalu membayar tanpa menunggu balasan chat.",
 "The clothes on the rail are 3D models made with a cloth simulation I run offline; devices without WebGL get drawings": "Baju di rak adalah model 3D dari simulasi kain yang dijalankan offline; perangkat tanpa WebGL mendapat gambar biasa",
