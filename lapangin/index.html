@@ -46,6 +46,11 @@
   .brand b{width:26px;height:26px;background:var(--turf);display:grid;place-items:center;position:relative}
   .brand b::after{content:"";width:10px;height:10px;border:2px solid #fff;border-radius:50%}
   .nav ul{display:flex;gap:22px;list-style:none;font-weight:600;font-size:15px}
+  .nav-cta{display:flex;align-items:center;gap:14px}
+  .nav-cta .btn{white-space:nowrap}
+  .staff{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}
+  .staff svg{width:20px;height:20px}
+  .staff:hover{color:var(--turf)}
   .nav ul a{text-decoration:none;background:linear-gradient(var(--orange),var(--orange)) 0 100%/0 2px no-repeat;transition:background-size .2s}
   .nav ul a:hover{background-size:100% 2px}
 
@@ -218,7 +223,10 @@
         <li><a href="#booking">Pesan</a></li>
         <li><a href="#jadwal">Jadwal hari ini</a></li>
       </ul>
-      <a class="btn btn-dark" href="#booking">Pesan jam</a>
+      <div class="nav-cta">
+        <a class="staff" href="admin/" title="Masuk petugas meja depan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Petugas</a>
+        <a class="btn btn-dark" href="#booking">Pesan jam</a>
+      </div>
     </nav>
 
     <section class="hero" data-cam="hero" aria-labelledby="hero-title">
