@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Istu Amlu Baihaqqi — Web Developer</title>
-<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 12 web projects with live demos: React, Node.js, Next.js, Laravel.">
+<meta name="description" content="Portfolio of Istu Amlu Baihaqqi, a full-stack web developer from Indonesia. 13 web projects with live demos: React, Node.js, Next.js, Laravel.">
 <meta property="og:title" content="Istu Amlu Baihaqqi — Web Developer">
 <meta property="og:description" content="Web developer full-stack · Teknik Informatika Universitas Bina Darma. Lihat proyek & demo live.">
 <meta property="og:image" content="img/foto.jpg">
@@ -99,7 +99,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
 .project{--g:linear-gradient(160deg,#ffc56b,#a7d6f7 34%,#5a3bd6 72%,#a9a6ff);counter-increment:p;position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center;padding:34px 92px 34px 34px;border-radius:120px 26px 26px 26px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box;border:3px solid transparent}
 .project:nth-child(3n+2){--g:linear-gradient(160deg,#c9f66b,#4a9a2c 34%,#f0605c 70%,#a9a6ff)}
 .project:nth-child(3n){--g:linear-gradient(160deg,#f6948c,#ffc56b 36%,#3fd8cf 70%,#4f92f5)}
-.project::after{content:counter(p,decimal-leading-zero) " / 12";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
+.project::after{content:counter(p,decimal-leading-zero) " / 13";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
   position:absolute;inset:-3px -3px -3px auto;width:62px;display:grid;place-items:center;writing-mode:vertical-rl;border-radius:0 26px 26px 0;background:var(--g);color:#111;font:800 1.25rem/1 var(--display);font-stretch:125%}
 .media{position:relative;padding:0 6% 6% 0}
 .shot{display:block;border-radius:14px;overflow:hidden;background:#222}
@@ -287,8 +287,8 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   <div class="wrap">
     <div class="head reveal"><h2>So far, in numbers</h2></div>
     <div class="facts">
-      <div><b class="num" data-n="12">12</b><span>web projects</span></div>
-      <div><b class="num" data-n="11">11</b><span>live demos</span></div>
+      <div><b class="num" data-n="13">13</b><span>web projects</span></div>
+      <div><b class="num" data-n="12">12</b><span>live demos</span></div>
       <div><b class="num" data-n="2">2</b><span>IT internships</span></div>
     </div>
   </div>
@@ -299,7 +299,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
     <div class="head reveal">
       <div class="eyebrow">Projects</div>
       <h2>Things I've built</h2>
-      <p>Every project was built from scratch, and eleven of them have a live demo you can try right now.</p>
+      <p>Every project was built from scratch, and twelve of them have a live demo you can try right now.</p>
     </div>
     <div class="projects">
 
@@ -324,6 +324,31 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
           <div class="links">
             <a class="btn primary" href="https://crypto-risk-assessment.vercel.app/" data-wake="https://crypto-risk-assessment.onrender.com/health" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
             <a class="btn" href="https://github.com/istu2174/crypto-risk-assessment" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-cicip">
+        <div class="media">
+        <a class="shot" href="https://istu2174.github.io/cicip/" target="_blank" rel="noopener" aria-label="Open demo: Cicip">
+          <div class="bar"><span>istu2174.github.io/cicip</span></div>
+          <div class="img"><img src="img/cicip-desktop.jpg" alt="Cicip home page: a serif headline beside photos of cookies, nasi uduk and iced coffee with their ratings" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#f6eee2"><img src="img/cicip-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Reviews · UMKM</div>
+          <h3>Cicip</h3>
+          <p>Rating site for food UMKM: warung, street snacks, coffee carts and home caterers. Sellers list their place in a few minutes, buyers rate taste, quality and service, and the best-rated places of the week make the weekly top list.</p>
+          <ul>
+            <li>Accounts are built in Postgres (bcrypt passwords, hashed session tokens, lockout after eight wrong tries), so one account rates, comments and lists a business from any device</li>
+            <li>One rating per account per place, editable, and owners cannot rate their own place; comments are unlimited with replies, and the owner's replies are marked</li>
+            <li>The weekly top list uses a Bayesian average, so one 5-star rating does not beat twenty ratings averaging 4.8</li>
+          </ul>
+          <div class="stack"><span>Supabase</span><span>PostgreSQL</span><span>Edge Functions</span><span>Storage</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://istu2174.github.io/cicip/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/istu2174.github.io/tree/main/cicip" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
           </div>
         </div>
       </article>
@@ -914,8 +939,14 @@ document.querySelectorAll('[data-wake]').forEach(a => a.addEventListener('click'
 // Ganti bahasa EN/ID: tukar teks node yang ada di kamus. Default Inggris, pilihan disimpan di browser.
 const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
-"Every project was built from scratch, and eleven of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan sebelas di antaranya punya demo live yang bisa langsung dicoba.",
+"Every project was built from scratch, and twelve of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan dua belas di antaranya punya demo live yang bisa langsung dicoba.",
 "Booking · 3D": "Booking · 3D",
+"Rating site for food UMKM: warung, street snacks, coffee carts and home caterers. Sellers list their place in a few minutes, buyers rate taste, quality and service, and the best-rated places of the week make the weekly top list.": "Situs rating untuk UMKM kuliner: warung, jajanan, gerobak kopi, dan katering rumahan. Penjual mendaftarkan usahanya dalam beberapa menit, pembeli menilai rasa, kualitas, dan pelayanan, lalu yang ratingnya tertinggi minggu itu masuk Top Mingguan.",
+"Accounts are built in Postgres (bcrypt passwords, hashed session tokens, lockout after eight wrong tries), so one account rates, comments and lists a business from any device": "Akun dibuat sendiri di Postgres (kata sandi bcrypt, token sesi di-hash, terkunci setelah delapan kali salah), jadi satu akun bisa memberi rating, berkomentar, dan mendaftarkan usaha dari perangkat mana pun",
+"One rating per account per place, editable, and owners cannot rate their own place; comments are unlimited with replies, and the owner's replies are marked": "Satu rating per akun per UMKM dan bisa diubah, pemilik tidak bisa menilai usahanya sendiri; komentar tidak dibatasi dan bisa saling balas, dengan tanda khusus untuk balasan pemilik",
+"The weekly top list uses a Bayesian average, so one 5-star rating does not beat twenty ratings averaging 4.8": "Top Mingguan memakai rata-rata Bayesian, sehingga satu rating bintang 5 tidak mengalahkan dua puluh rating yang rata-ratanya 4,8",
+"Cicip home page: a serif headline beside photos of cookies, nasi uduk and iced coffee with their ratings": "Halaman utama Cicip: judul serif di samping foto kue kering, nasi uduk, dan es kopi beserta ratingnya",
+"Reviews · UMKM": "Ulasan · UMKM",
 "Booking site for a futsal and badminton hall, with the courts in 3D. Visitors pick a free hour, the slot is held for 10 minutes while they pay, and they get a booking code with a QR.": "Situs booking untuk GOR futsal dan badminton, lengkap dengan lapangan 3D. Pengunjung memilih jam yang kosong, slotnya ditahan 10 menit selama pembayaran, lalu mendapat kode booking beserta QR.",
 "Postgres refuses overlapping bookings with an exclusion constraint, so when five people grab the same hour at once, exactly one gets it": "Postgres menolak booking yang bertabrakan lewat exclusion constraint, jadi kalau lima orang merebut jam yang sama bersamaan, hanya satu yang dapat",
 "The QRIS payment is simulated by a Supabase Edge Function that marks the booking paid, the way a gateway webhook would, and can send the code to the customer's WhatsApp through Fonnte": "Pembayaran QRIS disimulasikan oleh Supabase Edge Function yang menandai booking lunas, seperti webhook dari payment gateway, dan bisa mengirim kode ke WhatsApp pelanggan lewat Fonnte",

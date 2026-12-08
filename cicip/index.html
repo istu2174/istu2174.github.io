@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cicip — Rating makanan UMKM dari pembelinya langsung</title>
+<meta name="description" content="Cari warung, jajanan, kopi, dan katering UMKM dengan rating rasa, kualitas, dan pelayanan dari pembeli. Pemilik usaha bisa mendaftar gratis dan langsung tampil.">
+<meta name="theme-color" content="#f6eee2">
+<meta property="og:title" content="Cicip — Rating makanan UMKM">
+<meta property="og:description" content="Rating rasa, kualitas, dan pelayanan UMKM kuliner dari pembeli. Top mingguan setiap Senin.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c4532d'/%3E%3Cpath d='M16 7l2.6 5.6 6 .7-4.5 4.1 1.3 6L16 20.4 10.6 23.4l1.3-6-4.5-4.1 6-.7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6eee2; --paper:#fffaf3; --sand:#efe2cf; --ink:#2b1d15; --muted:#6b5a4c; --line:#e2d3bf; --line2:#d6c4ab;
+    --terra:#c4532d; --terra-deep:#a5421f; --terra-soft:#f6dccf; --olive:#55663a; --olive-soft:#e3e8d4; --star:#e2a21b; --danger:#a8321b;
+    --display:"Fraunces", Georgia, serif; --body:"Plus Jakarta Sans", system-ui, sans-serif;
+    --pad:clamp(18px, 4vw, 40px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  body{font-family:var(--body);font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1}
+  img{display:block;max-width:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:6px}
+  .wrap{width:min(1180px, 100% - 2 * var(--pad));margin-inline:auto}
+  h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;line-height:1.08}
+  h2{font-size:clamp(28px, 3.6vw, 40px)}
+  .eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra)}
+  .muted{color:var(--muted)}
+  .small{font-size:14px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border:0;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;transition:transform .15s, background-color .15s, box-shadow .15s, color .15s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn-primary{background:var(--terra);color:#fff;box-shadow:0 5px 0 var(--terra-deep)}
+  .btn-primary:hover{background:#cf5d36}
+  .btn-primary:active{box-shadow:0 2px 0 var(--terra-deep)}
+  .btn-ghost{background:transparent;border:2px solid var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn-soft{background:var(--sand)}
+  .btn-soft:hover{background:#e7d6bf}
+  .btn-danger{background:transparent;color:var(--danger);border:2px solid currentColor}
+  .btn-danger:hover{background:var(--danger);color:#fff}
+  .btn-sm{min-height:40px;padding:0 15px;font-size:14px}
+  .btn svg{width:19px;height:19px}
+  .link{background:none;border:0;padding:6px 2px;font-weight:600;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .link:hover{color:var(--terra)}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:22px;min-height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font:700 24px var(--display);text-decoration:none;margin-right:auto}
+  .logo i{width:30px;height:30px;border-radius:9px;background:var(--terra);display:grid;place-items:center}
+  .logo i svg{width:18px;height:18px;fill:#fff}
+  .nav nav{display:flex;gap:22px;font-weight:600;font-size:15px}
+  .nav nav a{text-decoration:none;padding:6px 0;background:linear-gradient(var(--terra),var(--terra)) 0 100%/0 2px no-repeat;transition:background-size .2s}
+  .nav nav a:hover,.nav nav a[aria-current="page"]{background-size:100% 2px}
+  .acct{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:700;text-decoration:none;font-size:15px}
+
+  /* home */
+  .hero{padding:clamp(40px, 6vw, 76px) 0 clamp(36px, 5vw, 56px)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr);gap:clamp(24px, 5vw, 60px);align-items:center}
+  .hero h1{font-size:clamp(40px, 5.8vw, 68px);margin:14px 0 16px}
+  .hero h1 em{font-style:normal;color:var(--terra)}
+  .hero p.lead{font-size:18px;color:var(--muted);max-width:52ch}
+  .search{display:flex;gap:8px;margin-top:26px;background:var(--paper);border:1.5px solid var(--line2);border-radius:999px;padding:6px 6px 6px 18px;max-width:560px}
+  .search:focus-within{border-color:var(--terra);box-shadow:0 0 0 3px var(--terra-soft)}
+  .search svg{width:20px;height:20px;color:var(--muted);align-self:center;flex:0 0 20px}
+  .search input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;outline:none}
+  .hero-note{display:flex;gap:10px;align-items:center;margin-top:18px;font-size:14.5px;color:var(--muted)}
+  .hero-note a{font-weight:700;color:var(--terra)}
+  .mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:200px 200px;gap:12px}
+  .mosaic a{position:relative;border-radius:18px;overflow:hidden;background:var(--sand);text-decoration:none;color:#fff}
+  .mosaic a:first-child{grid-row:span 2}
+  .mosaic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .mosaic a:hover img{transform:scale(1.03)}
+  .mosaic span{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(43,29,21,.78);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:600;line-height:1.3}
+  .mosaic span b{display:block;font-size:14.5px}
+
+  .block{padding:clamp(40px, 6vw, 72px) 0}
+  .block-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+  .band{background:var(--paper);border-block:1px solid var(--line)}
+
+  /* weekly top */
+  .podium{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px}
+  .pod{position:relative;display:block;text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .2s, box-shadow .2s}
+  .pod:hover{transform:translateY(-3px);box-shadow:0 18px 36px -24px rgba(43,29,21,.5)}
+  .pod .ph{aspect-ratio:16/10;background:var(--sand);overflow:hidden}
+  .pod .ph img{width:100%;height:100%;object-fit:cover}
+  .pod .body{padding:16px 18px 18px}
+  .pod h3{font-size:21px;margin:4px 0}
+  .rank{position:absolute;top:12px;left:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--display);background:var(--paper);box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+  .rank.r1{background:#f1c24b} .rank.r2{background:#dcd6cc} .rank.r3{background:#e0a77a}
+  .ranklist{list-style:none;margin-top:16px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px 18px}
+  .ranklist a{display:grid;grid-template-columns:34px 52px minmax(0, 1fr) auto;gap:12px;align-items:center;text-decoration:none;padding:8px;border-radius:14px;transition:background-color .15s}
+  .ranklist a:hover{background:var(--sand)}
+  .ranklist .n{font:700 20px var(--display);color:var(--muted);text-align:center}
+  .ranklist img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--sand)}
+  .ranklist b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score{font:700 18px var(--display);color:var(--olive)}
+
+  /* stars */
+  .stars{--v:0;display:inline-block;position:relative;font-size:16px;letter-spacing:2px;line-height:1;color:#ddcdb6;white-space:nowrap}
+  .stars::before{content:"★★★★★"}
+  .stars::after{content:"★★★★★";position:absolute;left:0;top:0;width:calc(var(--v) / 5 * 100%);overflow:hidden;color:var(--star)}
+  .rating{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14.5px}
+  .rating .cnt{font-weight:500;color:var(--muted)}
+
+  /* list */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chip{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border:1.5px solid var(--line2);border-radius:999px;background:var(--paper);font-weight:600;font-size:14px;transition:background-color .15s, border-color .15s, color .15s}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .chip:hover{border-color:var(--ink)}
+  select.sort{min-height:40px;border:1.5px solid var(--line2);border-radius:999px;background:var(--paper);padding:0 14px;font-weight:600;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:18px;margin-top:22px}
+  .card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .2s, box-shadow .2s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 16px 32px -24px rgba(43,29,21,.5)}
+  .card .ph{aspect-ratio:4/3;background:var(--sand);overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card:hover .ph img{transform:scale(1.03)}
+  .card .body{padding:14px 16px 16px;display:grid;gap:5px}
+  .card h3{font-size:19px}
+  .meta{font-size:13.5px;color:var(--muted)}
+  .cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--terra)}
+  .fav{font-size:13.5px}
+  .fav b{font-weight:600}
+  .empty{padding:40px 0;color:var(--muted)}
+  .ph-blank{width:100%;height:100%;display:grid;place-items:center;color:#c9b597}
+  .ph-blank svg{width:40%;height:40%}
+
+  /* detail */
+  .back{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;text-decoration:none;color:var(--muted);margin:22px 0 14px}
+  .back:hover{color:var(--terra)}
+  .back svg{width:18px;height:18px}
+  .d-top{display:grid;grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr);gap:clamp(20px, 4vw, 44px);align-items:start}
+  .d-photo{border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:var(--sand)}
+  .d-photo img{width:100%;height:100%;object-fit:cover}
+  .d-info h1{font-size:clamp(32px, 4.4vw, 48px);margin:6px 0 10px}
+  .facts{list-style:none;display:grid;gap:10px;margin:18px 0}
+  .facts li{display:grid;grid-template-columns:24px minmax(0, 1fr);gap:10px;font-size:15px}
+  .facts svg{width:20px;height:20px;color:var(--terra);margin-top:2px}
+  .d-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .d-grid{display:grid;grid-template-columns:minmax(0, 1fr) 380px;gap:clamp(20px, 4vw, 40px);align-items:start;padding:36px 0 70px}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .panel + .panel{margin-top:18px}
+  .panel h2{font-size:24px;margin-bottom:14px}
+  .sum{display:grid;grid-template-columns:auto minmax(0, 1fr);gap:20px;align-items:center}
+  .big{font:700 54px/1 var(--display)}
+  .bars{display:grid;gap:5px;font-size:13px}
+  .bars div{display:grid;grid-template-columns:14px minmax(0, 1fr) 26px;gap:8px;align-items:center}
+  .bars i{height:8px;border-radius:99px;background:var(--sand);overflow:hidden}
+  .bars i::after{content:"";display:block;height:100%;width:var(--w);background:var(--star);border-radius:99px}
+  .aspects{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px;margin-top:16px}
+  .aspects div{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+  .aspects b{display:block;font:700 24px var(--display)}
+  .aspects span{font-size:13px;color:var(--muted)}
+  .rate-row{display:grid;grid-template-columns:90px minmax(0, 1fr);gap:8px;align-items:center;margin-top:10px}
+  .picker{display:flex;gap:2px}
+  .picker button{width:40px;height:40px;border:0;background:none;font-size:30px;line-height:1;color:#ddcdb6;transition:transform .1s, color .1s;padding:0}
+  .picker button.on{color:var(--star)}
+  .picker button:hover{transform:scale(1.12)}
+  .note{font-size:13.5px;color:var(--muted)}
+  .menu{list-style:none;display:grid}
+  .menu li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line2)}
+  .menu li:last-child{border-bottom:0}
+  .menu b{font-weight:600}
+  .badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--terra-soft);color:var(--terra-deep);font-size:11.5px;font-weight:700;vertical-align:2px}
+  .badge.owner{background:var(--olive-soft);color:var(--olive)}
+
+  /* comments */
+  .compose textarea,.reply-box textarea{width:100%;min-height:86px;resize:vertical;padding:12px 14px;border:1.5px solid var(--line2);border-radius:14px;background:var(--bg);font-size:15px}
+  .compose textarea:focus,.reply-box textarea:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px var(--terra-soft)}
+  .compose .row,.reply-box .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .thread{list-style:none;display:grid;gap:18px;margin-top:22px}
+  .c{display:grid;grid-template-columns:40px minmax(0, 1fr);gap:12px}
+  .c .avatar{width:40px;height:40px;font-size:14px;background:var(--terra)}
+  .c.is-owner > .avatar{background:var(--olive)}
+  .c-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px}
+  .c-head b{font-size:15px}
+  .c-body{margin-top:3px;white-space:pre-line;overflow-wrap:anywhere}
+  .c-tools{display:flex;gap:12px;margin-top:2px}
+  .replies{list-style:none;display:grid;gap:14px;margin-top:12px;padding-left:14px;border-left:2px solid var(--line)}
+  .replies .c{grid-template-columns:32px minmax(0, 1fr)}
+  .replies .avatar{width:32px;height:32px;font-size:12.5px}
+  .reply-box{margin-top:10px}
+
+  /* forms */
+  .auth{max-width:440px;margin:48px auto 80px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sand);border-radius:999px;padding:4px;margin:18px 0 6px}
+  .tabs button{min-height:42px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:15px}
+  .tabs button[aria-selected="true"]{background:var(--paper);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .field{margin-top:16px}
+  .field label,.field .lbl{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+  .field input,.field select,.field textarea{width:100%;min-height:48px;padding:0 14px;background:var(--bg);border:1.5px solid var(--line2);border-radius:12px;font-size:16px}
+  .field textarea{padding:12px 14px;min-height:100px;resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px var(--terra-soft)}
+  .field .help{font-size:13px;color:var(--muted);margin-top:5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .err{color:var(--danger);font-size:14px;font-weight:600;margin-top:10px;min-height:1.3em}
+  .form-wide{max-width:820px;margin:28px auto 80px}
+  .photo-pick{display:grid;grid-template-columns:180px minmax(0, 1fr);gap:16px;align-items:center}
+  .photo-pick .prev{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--sand);border:1.5px dashed var(--line2)}
+  .photo-pick .prev img{width:100%;height:100%;object-fit:cover}
+  .menu-edit{display:grid;gap:8px}
+  .menu-edit .mrow{display:grid;grid-template-columns:minmax(0, 1fr) 140px auto 40px;gap:8px;align-items:center}
+  .menu-edit input[type="text"],.menu-edit input[inputmode]{min-height:44px;padding:0 12px;background:var(--bg);border:1.5px solid var(--line2);border-radius:10px;font-size:15px;width:100%}
+  .menu-edit label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
+  .menu-edit input[type="checkbox"]{width:18px;height:18px;accent-color:var(--terra)}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}
+  .icon-btn:hover{background:var(--terra-soft);color:var(--terra-deep)}
+  .icon-btn svg{width:18px;height:18px}
+  .sticky-save{position:sticky;bottom:0;background:linear-gradient(transparent, var(--bg) 30%);padding:22px 0 18px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* account */
+  .acc-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:34px 0 22px}
+  .mine{display:grid;gap:14px}
+  .mine-item{display:grid;grid-template-columns:120px minmax(0, 1fr) auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px}
+  .mine-item .ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--sand)}
+  .mine-item .ph img{width:100%;height:100%;object-fit:cover}
+  .mine-item h3{font-size:19px}
+  .mine-item .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .rated{list-style:none;display:grid;gap:8px}
+  .rated a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;text-decoration:none}
+  .rated a:hover{border-color:var(--line2)}
+
+  .how{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px}
+  .how div{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .how b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--terra-soft);color:var(--terra-deep);font:700 18px var(--display);margin-bottom:12px}
+  .how h3{font-size:19px;margin-bottom:6px}
+  .how p{font-size:14.5px;color:var(--muted)}
+
+  footer{padding:30px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%, 20px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:opacity .2s, transform .2s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%, 0)}
+  .skel{background:linear-gradient(90deg, var(--sand), #f4e9da, var(--sand));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:14px}
+  @keyframes sk{to{background-position:-200% 0}}
+  .view{animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+  @media (max-width: 980px){
+    .hero .wrap,.d-top,.d-grid{grid-template-columns:minmax(0, 1fr)}
+    .podium{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)}
+    .podium .pod:first-child{grid-column:1 / -1}
+    .ranklist{grid-template-columns:minmax(0, 1fr)}
+    .how{grid-template-columns:minmax(0, 1fr)}
+  }
+  @media (max-width: 680px){
+    .nav nav{display:none}
+    .nav .wrap{gap:10px}
+    .nav .btn{padding:0 14px}
+    .podium{grid-template-columns:minmax(0, 1fr)}
+    .mosaic{grid-template-rows:150px 150px}
+    .two{grid-template-columns:minmax(0, 1fr)}
+    .photo-pick{grid-template-columns:minmax(0, 1fr)}
+    .menu-edit .mrow{grid-template-columns:minmax(0, 1fr) 110px 40px;}
+    .menu-edit .mrow label{grid-column:1 / -1;grid-row:2}
+    .mine-item{grid-template-columns:90px minmax(0, 1fr)}
+    .mine-item .acts{grid-column:1 / -1;justify-content:flex-start}
+    .aspects b{font-size:20px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#/"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.5 6.6-.8z"/></svg></i>Cicip</a>
+    <nav aria-label="Utama">
+      <a href="#/" data-nav="home">Jelajah</a>
+      <a href="#/top" data-nav="top">Top Mingguan</a>
+    </nav>
+    <div class="acct" id="acct"></div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <p>Cicip adalah proyek portofolio. Data UMKM contoh dan ulasannya fiktif; akun dan ulasan baru tersimpan sungguhan.</p>
+    <p>Foto contoh: rawpixel.com, domain publik (CC0).</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+const SB = 'https://zqtxdkyeyievjmnfgyyq.supabase.co';
+const KEY = 'sb_publishable_oL9zDvPD9KfkUJ0BOAoDrQ_2YOTxE85';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
+const range = (a, b) => a === b ? rp(a) : `${rp(a)}–${rp(b).slice(2)}`;
+const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const CATS = { 'warung-makan': 'Warung makan', 'bakso-mie': 'Bakso & mie', 'sate-bakaran': 'Sate & bakaran', 'jajanan': 'Jajanan', 'kue-roti': 'Kue & roti', 'kopi-minuman': 'Kopi & minuman', 'katering': 'Katering', 'lainnya': 'Lainnya' };
+const ERR = {
+  BAD_USERNAME: 'Username 3–24 karakter: huruf kecil, angka, atau garis bawah.', BAD_PASSWORD: 'Kata sandi minimal 8 karakter.', BAD_NAME: 'Isi nama tampilan (minimal 2 huruf).',
+  USERNAME_TAKEN: 'Username itu sudah dipakai. Coba yang lain.', BAD_LOGIN: 'Username atau kata sandi salah.', LOCKED: 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.',
+  NO_SESSION: 'Sesi Anda berakhir. Silakan masuk lagi.', OWN_PLACE: 'Pemilik tidak bisa memberi rating untuk usahanya sendiri.', BAD_RATING: 'Pilih bintang untuk ketiga aspek.',
+  BAD_COMMENT: 'Komentar 1–500 karakter.', SLOW_DOWN: 'Pelan-pelan dulu, coba kirim lagi sebentar lagi.', BAD_PLACE: 'Ada isian yang belum benar. Periksa lagi formulirnya.',
+  BAD_MENU: 'Setiap menu perlu nama dan harga angka.', BAD_PHOTO: 'Foto tidak valid. Unggah ulang fotonya.', TOO_MANY_PLACES: 'Satu akun bisa mendaftarkan maksimal 5 usaha.', NOT_FOUND: 'Data tidak ditemukan.',
+};
+const errText = e => ERR[e?.message] || 'Koneksi bermasalah. Coba lagi.';
+const ICON = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.4.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.6-.1 1.1z"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  plate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="4"/><path d="M4 3v6M2.5 3v4.5a1.5 1.5 0 0 0 3 0V3M20 3c-1.5 1-2 3-2 5h2v13"/></svg>',
+};
+const stars = (v, label = true) => `<span class="rating" role="img" aria-label="${v ? Number(v).toFixed(1) + ' dari 5 bintang' : 'Belum ada rating'}"><span class="stars" style="--v:${v || 0}" aria-hidden="true"></span>${label ? `<span aria-hidden="true">${v ? Number(v).toFixed(1) : '–'}</span>` : ''}</span>`;
+const photo = (url, alt) => url ? `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy">` : `<div class="ph-blank">${ICON.plate}</div>`;
+const ago = iso => {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'baru saja'; if (s < 3600) return Math.floor(s / 60) + ' menit lalu'; if (s < 86400) return Math.floor(s / 3600) + ' jam lalu';
+  if (s < 86400 * 7) return Math.floor(s / 86400) + ' hari lalu';
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+let toastT = 0;
+function toast(m) { $('#toast').textContent = m; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 2600); }
+
+/* ---------- api ---------- */
+let token = localStorage.getItem('cicip:token') || '';
+let me = null;
+async function rpc(fn, args = {}) {
+  const res = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(args) });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = new Error(data?.message || 'NETWORK');
+    if (e.message === 'NO_SESSION') signOutLocal();
+    throw e;
+  }
+  return data;
+}
+function signOutLocal() { token = ''; me = null; localStorage.removeItem('cicip:token'); renderAcct(); }
+async function loadMe() {
+  if (!token) { me = null; renderAcct(); return null; }
+  try { me = await rpc('cicip_me', { p_token: token }); } catch { me = null; }
+  renderAcct(); return me;
+}
+function renderAcct() {
+  $('#acct').innerHTML = me
+    ? `<a class="btn btn-primary btn-sm" href="#/akun/usaha/baru">${ICON.plus}Daftarkan usaha</a><a class="avatar" href="#/akun" title="Akun ${esc(me.name)}" aria-label="Akun saya">${esc(initials(me.name))}</a>`
+    : `<a class="link" href="#/masuk" style="text-decoration:none;color:var(--ink);font-size:15px">Masuk</a><a class="btn btn-primary btn-sm" href="#/masuk?daftar=1&next=/akun/usaha/baru">Daftarkan usaha</a>`;
+}
+const needLogin = next => { location.hash = '#/masuk?next=' + encodeURIComponent(next); };
+
+/* ---------- router ---------- */
+const routes = [
+  [/^\/$/, viewHome], [/^\/top$/, viewTop], [/^\/u\/([\w-]+)$/, viewPlace],
+  [/^\/masuk$/, viewAuth], [/^\/akun$/, viewAccount], [/^\/akun\/usaha\/(baru|[0-9a-f-]{36})$/, viewEdit],
+];
+async function route() {
+  const [path, qs] = (location.hash.slice(1) || '/').split('?');
+  const q = new URLSearchParams(qs || '');
+  $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', (path === '/' && a.dataset.nav === 'home') || (path === '/top' && a.dataset.nav === 'top')));
+  for (const [re, fn] of routes) {
+    const m = path.match(re);
+    if (m) { scrollTo(0, 0); app.innerHTML = '<div class="wrap" style="padding:60px 0"><div class="skel" style="height:260px"></div></div>'; await fn(m, q); app.firstElementChild?.classList.add('view'); return; }
+  }
+  app.innerHTML = `<div class="wrap empty"><h2>Halaman tidak ditemukan</h2><p style="margin-top:10px"><a href="#/">Kembali ke beranda</a></p></div>`;
+}
+addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+let listState = { q: '', cat: null, sort: 'rating' };
+async function viewHome() {
+  const [top, list] = await Promise.all([rpc('cicip_weekly', { p_limit: 10 }).catch(() => []), rpc('cicip_list', { p_q: null, p_category: null, p_sort: 'rating' }).catch(() => [])]);
+  const pics = list.filter(p => p.photo_url).slice(0, 3);
+  app.innerHTML = `<div>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Rating kuliner UMKM</p>
+          <h1>Makanan UMKM yang <em>beneran enak</em>, kata pembelinya.</h1>
+          <p class="lead">Rating rasa, kualitas, dan pelayanan dari orang yang sudah makan di sana. Khusus warung, jajanan, kopi, dan katering rumahan.</p>
+          <form class="search" id="hero-search" role="search">
+            ${ICON.search}<input id="hero-q" placeholder="Cari nasi uduk, sate, kopi aren, atau kota…" aria-label="Cari UMKM">
+            <button class="btn btn-primary btn-sm" type="submit">Cari</button>
+          </form>
+          <p class="hero-note">Punya usaha kuliner? <a href="${me ? '#/akun/usaha/baru' : '#/masuk?daftar=1&next=/akun/usaha/baru'}">Daftarkan gratis dalam 3 menit →</a></p>
+        </div>
+        <div class="mosaic">${pics.map(p => `<a href="#/u/${p.slug}">${photo(p.photo_url, p.name)}<span><b>${esc(p.name)}</b>★ ${p.stars ?? '–'} · ${esc(p.district)}</span></a>`).join('')}</div>
+      </div>
+    </section>
+
+    <section class="block band" aria-labelledby="top-title">
+      <div class="wrap">
+        <div class="block-head">
+          <div><p class="eyebrow">Top mingguan</p><h2 id="top-title">Paling dipuji minggu ini</h2></div>
+          <a class="btn btn-ghost btn-sm" href="#/top">Lihat 10 besar</a>
+        </div>
+        ${top.length ? podium(top) : '<p class="empty">Belum ada rating minggu ini. Jadilah yang pertama!</p>'}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="list-title" id="jelajah">
+      <div class="wrap">
+        <div class="block-head">
+          <div><p class="eyebrow">Jelajah</p><h2 id="list-title">Semua UMKM</h2></div>
+          <select class="sort" id="sort" aria-label="Urutkan">
+            <option value="rating">Rating tertinggi</option><option value="new">Terbaru</option><option value="cheap">Termurah</option>
+          </select>
+        </div>
+        <div class="filters" id="cats" role="group" aria-label="Kategori">
+          <button class="chip" type="button" data-cat="" aria-pressed="true">Semua</button>
+          ${Object.entries(CATS).map(([k, v]) => `<button class="chip" type="button" data-cat="${k}" aria-pressed="false">${v}</button>`).join('')}
+        </div>
+        <p class="muted small" id="list-meta" style="margin-top:14px"></p>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="block band" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="block-head"><div><p class="eyebrow">Untuk pemilik usaha</p><h2 id="how-title">Tampil di Cicip tanpa ribet</h2></div></div>
+        <div class="how">
+          <div><b>1</b><h3>Buat akun</h3><p>Cukup username dan kata sandi. Tanpa email, tanpa verifikasi.</p></div>
+          <div><b>2</b><h3>Isi data usaha</h3><p>Nama, lokasi, jam buka, kisaran harga, foto, dan daftar menu. Bisa diubah kapan saja.</p></div>
+          <div><b>3</b><h3>Kumpulkan bintang</h3><p>Pembeli memberi rating dan komentar. Bintang tertinggi minggu ini masuk Top Mingguan.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>`;
+  listState = { q: '', cat: null, sort: 'rating' };
+  renderGrid(list);
+  $('#hero-search').addEventListener('submit', e => { e.preventDefault(); listState.q = $('#hero-q').value.trim(); loadList(); $('#jelajah').scrollIntoView({ behavior: 'smooth' }); });
+  $('#sort').addEventListener('change', e => { listState.sort = e.target.value; loadList(); });
+  $('#cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    $$('#cats .chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    listState.cat = b.dataset.cat || null; loadList();
+  });
+}
+function podium(top) {
+  const first = top.slice(0, 3), rest = top.slice(3, 9);
+  return `<div class="podium">${first.map(p => `
+      <a class="pod" href="#/u/${p.slug}">
+        <span class="rank r${p.rank}">${p.rank}</span>
+        <div class="ph">${photo(p.photo_url, p.name)}</div>
+        <div class="body"><span class="cat">${CATS[p.category]}</span><h3>${esc(p.name)}</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${stars(p.stars)}<span class="meta">${p.ratings} rating minggu ini · ${esc(p.district)}</span></div></div>
+      </a>`).join('')}</div>
+    ${rest.length ? `<ol class="ranklist" start="4">${rest.map(p => `<li><a href="#/u/${p.slug}"><span class="n">${p.rank}</span>${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(p.name)}</b><span class="meta">${esc(p.district)}, ${esc(p.city)}</span></span><span class="score">★ ${p.stars}</span></a></li>`).join('')}</ol>` : ''}`;
+}
+async function loadList() {
+  $('#grid').style.opacity = .5;
+  try { renderGrid(await rpc('cicip_list', { p_q: listState.q || null, p_category: listState.cat, p_sort: listState.sort })); }
+  catch { toast('Gagal memuat daftar. Coba lagi.'); }
+  $('#grid').style.opacity = 1;
+}
+function renderGrid(list) {
+  $('#list-meta').textContent = `${list.length} UMKM${listState.q ? ` untuk "${listState.q}"` : ''}${listState.cat ? ` · ${CATS[listState.cat]}` : ''}`;
+  $('#grid').innerHTML = list.length ? list.map(p => `
+    <a class="card" href="#/u/${p.slug}">
+      <div class="ph">${photo(p.photo_url, p.name)}</div>
+      <div class="body">
+        <span class="cat">${CATS[p.category]}</span>
+        <h3>${esc(p.name)}</h3>
+        <div>${stars(p.stars)} <span class="meta">(${p.ratings} rating)</span></div>
+        <span class="meta">${esc(p.district)}, ${esc(p.city)} · ${range(p.price_min, p.price_max)}</span>
+        ${p.fav ? `<span class="fav">Andalan: <b>${esc(p.fav)}</b></span>` : ''}
+      </div>
+    </a>`).join('') : `<p class="empty">Belum ada UMKM yang cocok. Coba kata kunci lain atau pilih kategori lain.</p>`;
+}
+
+/* ---------- weekly top page ---------- */
+async function viewTop() {
+  const top = await rpc('cicip_weekly', { p_limit: 10 }).catch(() => []);
+  const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  app.innerHTML = `<div class="wrap" style="padding:40px 0 80px">
+    <p class="eyebrow">Top mingguan</p>
+    <h1 style="font-size:clamp(34px, 4.6vw, 52px);margin:8px 0 10px">10 UMKM paling dipuji minggu ini</h1>
+    <p class="muted" style="max-width:62ch">Dihitung dari rating yang diberikan sejak Senin, ${monday.toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}, pukul 00.00 WIB. Skor memakai rata-rata berbobot: satu bintang 5 belum mengalahkan dua puluh rating yang rata-ratanya 4,8. Daftar diulang setiap Senin.</p>
+    <div style="margin-top:28px">${top.length ? podium(top.slice(0, 3)) : '<p class="empty">Belum ada rating minggu ini.</p>'}</div>
+    ${top.length > 3 ? `<ol class="ranklist" start="4" style="grid-template-columns:minmax(0, 1fr);max-width:720px;margin-top:22px">${top.slice(3).map(p => `<li><a href="#/u/${p.slug}"><span class="n">${p.rank}</span>${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy">` : '<span></span>'}<span><b>${esc(p.name)}</b><span class="meta">${p.ratings} rating · ${p.fives} bintang lima · ${esc(p.district)}</span></span><span class="score">★ ${p.stars}</span></a></li>`).join('')}</ol>` : ''}
+  </div>`;
+}
+
+/* ---------- place detail ---------- */
+let place = null;
+async function viewPlace(m) {
+  try { place = await rpc('cicip_place', { p_slug: m[1], p_token: token || null }); }
+  catch (e) { app.innerHTML = `<div class="wrap empty"><h2>UMKM tidak ditemukan</h2><p style="margin-top:10px">Mungkin sudah dihapus pemiliknya. <a href="#/">Kembali ke beranda</a></p></div>`; return; }
+  renderPlace();
+}
+function renderPlace() {
+  const p = place;
+  const wa = p.whatsapp ? 'https://wa.me/' + p.whatsapp.replace(/^0/, '62') + '?text=' + encodeURIComponent(`Halo ${p.name}, saya lihat di Cicip. Mau tanya menu hari ini.`) : null;
+  const maps = p.maps_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([p.name, p.district, p.city].join(' ')));
+  const dist = [5, 4, 3, 2, 1].map(k => ({ k, n: p.dist?.[k] || 0 }));
+  const max = Math.max(1, ...dist.map(d => d.n));
+  app.innerHTML = `<div class="wrap">
+    <a class="back" href="#/">${ICON.back}Semua UMKM</a>
+    <div class="d-top">
+      <div class="d-photo">${photo(p.photo_url, p.name)}</div>
+      <div class="d-info">
+        <span class="cat">${CATS[p.category]}</span>
+        <h1>${esc(p.name)}</h1>
+        <div>${stars(p.stars)} <span class="meta">${p.ratings} rating · ${p.comments.length} komentar</span></div>
+        ${p.description ? `<p style="margin-top:14px">${esc(p.description)}</p>` : ''}
+        <ul class="facts">
+          <li>${ICON.pin}<span>${esc([p.address, p.district, p.city].filter(Boolean).join(', '))}</span></li>
+          ${p.hours ? `<li>${ICON.clock}<span>${esc(p.hours)}</span></li>` : ''}
+          <li>${ICON.money}<span>${range(p.price_min, p.price_max)}</span></li>
+          <li>${ICON.user}<span>Dikelola ${esc(p.owner)} · di Cicip sejak ${new Date(p.since).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</span></li>
+        </ul>
+        <div class="d-actions">
+          ${wa ? `<a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">${ICON.wa}Pesan via WhatsApp</a>` : ''}
+          <a class="btn btn-ghost" href="${esc(maps)}" target="_blank" rel="noopener">${ICON.map}Lihat peta</a>
+          ${p.mine ? `<a class="btn btn-soft" href="#/akun/usaha/${p.id}">Ubah data usaha</a>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid">
+      <div>
+        <section class="panel" aria-labelledby="menu-title">
+          <h2 id="menu-title">Menu</h2>
+          ${p.menu.length ? `<ul class="menu">${p.menu.map(i => `<li><span><b>${esc(i.name)}</b>${i.fav ? '<span class="badge">★ Andalan</span>' : ''}</span><span>${rp(i.price)}</span></li>`).join('')}</ul>` : '<p class="muted">Pemilik belum menambahkan menu.</p>'}
+        </section>
+        <section class="panel" aria-labelledby="c-title">
+          <h2 id="c-title">Komentar <span class="muted" style="font:600 16px var(--body)">(${p.comments.length})</span></h2>
+          ${token ? `<form class="compose" id="compose">
+              <label for="c-body" class="note">Ceritakan rasa, kualitas, atau pelayanannya</label>
+              <textarea id="c-body" maxlength="500" placeholder="Misalnya: sambalnya juara, porsinya besar, penjualnya ramah." style="margin-top:6px"></textarea>
+              <div class="row"><span class="note" id="c-count">0/500</span><button class="btn btn-primary btn-sm" type="submit">Kirim komentar</button></div>
+            </form>`
+          : `<p class="note"><a href="#/masuk?next=${encodeURIComponent('/u/' + p.slug)}">Masuk</a> untuk ikut berkomentar dan membalas.</p>`}
+          <ul class="thread" id="thread"></ul>
+        </section>
+      </div>
+      <aside>
+        <section class="panel" aria-labelledby="r-title">
+          <h2 id="r-title">Rating</h2>
+          <div class="sum">
+            <div style="text-align:center"><div class="big">${p.stars ? Number(p.stars).toFixed(1) : '–'}</div>${stars(p.stars, false)}<div class="note">${p.ratings} rating</div></div>
+            <div class="bars">${dist.map(d => `<div><span>${d.k}</span><i style="--w:${d.n / max * 100}%"></i><span class="muted">${d.n}</span></div>`).join('')}</div>
+          </div>
+          <div class="aspects">
+            <div><b>${p.taste ?? '–'}</b><span>Rasa</span></div>
+            <div><b>${p.quality ?? '–'}</b><span>Kualitas</span></div>
+            <div><b>${p.service ?? '–'}</b><span>Pelayanan</span></div>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="give-title" id="give">
+          <h2 id="give-title">${p.mine ? 'Rating dari pembeli' : p.my_rating ? 'Rating Anda' : 'Beri rating'}</h2>
+          ${rateBox(p)}
+        </section>
+      </aside>
+    </div>
+  </div>`;
+  renderThread();
+  wireRate();
+  const f = $('#compose');
+  if (f) {
+    $('#c-body').addEventListener('input', e => { $('#c-count').textContent = `${e.target.value.length}/500`; });
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = $('#c-body').value.trim(); if (!body) return $('#c-body').focus();
+      const btn = f.querySelector('button'); btn.disabled = true;
+      try { await rpc('cicip_comment', { p_token: token, p_place: p.id, p_body: body, p_parent: null }); $('#c-body').value = ''; $('#c-count').textContent = '0/500'; await refreshPlace(); toast('Komentar terkirim'); }
+      catch (err) { toast(errText(err)); }
+      btn.disabled = false;
+    });
+  }
+}
+function rateBox(p) {
+  if (!token) return `<p class="note" style="margin-bottom:12px">Masuk dulu supaya rating Anda tercatat. Satu akun memberi satu rating per UMKM dan bisa diubah kapan saja.</p><a class="btn btn-primary" href="#/masuk?next=${encodeURIComponent('/u/' + p.slug)}">Masuk untuk memberi rating</a>`;
+  if (p.mine) return `<p class="note">Ini usaha Anda. Pemilik tidak bisa memberi rating untuk usahanya sendiri, tetapi bisa membalas komentar pembeli.</p>`;
+  const r = p.my_rating || { taste: 0, quality: 0, service: 0 };
+  const row = (k, l) => `<div class="rate-row"><span style="font-weight:600">${l}</span><div class="picker" role="radiogroup" aria-label="${l}" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${r[k] === n}" aria-label="${n} bintang" data-n="${n}" class="${n <= r[k] ? 'on' : ''}">★</button>`).join('')}</div></div>`;
+  return `<form id="rate">${row('taste', 'Rasa')}${row('quality', 'Kualitas')}${row('service', 'Pelayanan')}
+    <p class="err" id="rate-err"></p>
+    <button class="btn btn-primary" type="submit" style="width:100%">${p.my_rating ? 'Simpan perubahan' : 'Kirim rating'}</button>
+    <p class="note" style="margin-top:10px">Satu akun, satu rating per UMKM. ${p.my_rating ? 'Ubah bintang lalu simpan untuk memperbarui.' : ''}</p></form>`;
+}
+function wireRate() {
+  const f = $('#rate'); if (!f) return;
+  const val = { ...(place.my_rating || { taste: 0, quality: 0, service: 0 }) };
+  $$('.picker', f).forEach(pk => {
+    const k = pk.dataset.k, btns = $$('button', pk);
+    const paint = n => btns.forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+    btns.forEach(b => {
+      b.addEventListener('mouseenter', () => paint(+b.dataset.n));
+      b.addEventListener('click', () => { val[k] = +b.dataset.n; btns.forEach(x => x.setAttribute('aria-checked', x === b)); paint(val[k]); });
+    });
+    pk.addEventListener('mouseleave', () => paint(val[k]));
+  });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!val.taste || !val.quality || !val.service) { $('#rate-err').textContent = 'Pilih bintang untuk rasa, kualitas, dan pelayanan.'; return; }
+    const btn = f.querySelector('[type="submit"]'); btn.disabled = true;
+    try { await rpc('cicip_rate', { p_token: token, p_place: place.id, p_taste: val.taste, p_quality: val.quality, p_service: val.service }); toast(place.my_rating ? 'Rating diperbarui' : 'Terima kasih! Rating Anda tercatat'); await refreshPlace(); }
+    catch (err) { $('#rate-err').textContent = errText(err); btn.disabled = false; }
+  });
+}
+async function refreshPlace() { place = await rpc('cicip_place', { p_slug: place.slug, p_token: token || null }); const y = scrollY; renderPlace(); scrollTo(0, y); }
+
+function renderThread() {
+  const all = place.comments, tops = all.filter(c => !c.parent).reverse(); // newest threads first, replies in order
+  const item = c => `<li class="c ${c.owner ? 'is-owner' : ''}" data-id="${c.id}">
+      <span class="avatar" aria-hidden="true">${esc(initials(c.name))}</span>
+      <div>
+        <div class="c-head"><b>${esc(c.name)}</b>${c.owner ? '<span class="badge owner">Pemilik</span>' : ''}${c.stars ? `<span class="stars" style="--v:${c.stars};font-size:13px" title="Rating ${c.stars}"></span>` : ''}<span class="muted">${ago(c.at)}${c.edited ? ' · diedit' : ''}</span></div>
+        <p class="c-body">${esc(c.body)}</p>
+        <div class="c-tools">
+          ${token ? `<button class="link" type="button" data-act="reply">Balas</button>` : ''}
+          ${place.me && c.user === place.me ? `<button class="link" type="button" data-act="edit">Ubah</button><button class="link" type="button" data-act="del">Hapus</button>` : ''}
+        </div>
+        ${!c.parent ? `<ul class="replies" ${all.some(r => r.parent === c.id) ? '' : 'hidden'}>${all.filter(r => r.parent === c.id).map(item).join('')}</ul>` : ''}
+      </div>
+    </li>`;
+  $('#thread').innerHTML = tops.length ? tops.map(item).join('') : '<li class="muted">Belum ada komentar. Bagikan pengalaman Anda.</li>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#thread [data-act]'); if (!b) return;
+  const li = b.closest('.c'), id = li.dataset.id, c = place.comments.find(x => x.id === id);
+  const body = li.querySelector(':scope > div');
+  if (b.dataset.act === 'reply') {
+    if (body.querySelector(':scope > .reply-box')) return body.querySelector(':scope > .reply-box textarea').focus();
+    body.insertAdjacentHTML('beforeend', `<form class="reply-box"><textarea maxlength="500" placeholder="Balas ${esc(c.name)}…" aria-label="Balasan untuk ${esc(c.name)}"></textarea><div class="row"><button class="link" type="button" data-x>Batal</button><button class="btn btn-primary btn-sm" type="submit">Kirim balasan</button></div></form>`);
+    const f = body.querySelector(':scope > .reply-box'); f.querySelector('textarea').focus();
+    f.querySelector('[data-x]').addEventListener('click', () => f.remove());
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault(); const t = f.querySelector('textarea').value.trim(); if (!t) return;
+      f.querySelector('[type="submit"]').disabled = true;
+      try { await rpc('cicip_comment', { p_token: token, p_place: place.id, p_body: t, p_parent: id }); await refreshPlace(); toast('Balasan terkirim'); }
+      catch (err) { toast(errText(err)); f.querySelector('[type="submit"]').disabled = false; }
+    });
+  } else if (b.dataset.act === 'edit') {
+    const p = body.querySelector(':scope > .c-body');
+    p.outerHTML = `<form class="reply-box" data-edit><textarea maxlength="500" aria-label="Ubah komentar">${esc(c.body)}</textarea><div class="row"><button class="link" type="button" data-x>Batal</button><button class="btn btn-primary btn-sm" type="submit">Simpan</button></div></form>`;
+    const f = body.querySelector('[data-edit]'); f.querySelector('textarea').focus();
+    f.querySelector('[data-x]').addEventListener('click', renderThread);
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault(); const t = f.querySelector('textarea').value.trim(); if (!t) return;
+      try { await rpc('cicip_comment_edit', { p_token: token, p_id: id, p_body: t }); await refreshPlace(); toast('Komentar diperbarui'); } catch (err) { toast(errText(err)); }
+    });
+  } else if (b.dataset.act === 'del') {
+    const n = place.comments.filter(r => r.parent === id).length;
+    if (!confirm(n ? `Hapus komentar ini beserta ${n} balasannya?` : 'Hapus komentar ini?')) return;
+    try { await rpc('cicip_comment_delete', { p_token: token, p_id: id }); await refreshPlace(); toast('Komentar dihapus'); } catch (err) { toast(errText(err)); }
+  }
+});
+
+/* ---------- sign in / sign up ---------- */
+async function viewAuth(m, q) {
+  const next = q.get('next') || '/akun';
+  if (me) { location.hash = '#' + next; return; }
+  let mode = q.get('daftar') ? 'up' : 'in';
+  app.innerHTML = `<div class="wrap"><div class="auth panel">
+    <h1 style="font-size:34px" id="auth-title"></h1>
+    <p class="muted small" id="auth-sub" style="margin-top:6px"></p>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-m="in">Masuk</button><button type="button" role="tab" data-m="up">Buat akun</button></div>
+    <form id="auth" novalidate>
+      <div class="field" id="fld-name"><label for="a-name">Nama tampilan</label><input id="a-name" maxlength="40" autocomplete="name" placeholder="Nama Anda atau nama usaha"></div>
+      <div class="field"><label for="a-user">Username</label><input id="a-user" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="misal: warungbutini"><p class="help" id="u-help">Huruf kecil, angka, atau garis bawah. 3–24 karakter.</p></div>
+      <div class="field"><label for="a-pass">Kata sandi</label><input id="a-pass" type="password" maxlength="72" autocomplete="current-password"><p class="help" id="p-help">Minimal 8 karakter.</p></div>
+      <p class="err" id="a-err" aria-live="polite"></p>
+      <button class="btn btn-primary" type="submit" id="a-go" style="width:100%"></button>
+    </form>
+  </div></div>`;
+  const paint = () => {
+    $$('.tabs [data-m]').forEach(b => b.setAttribute('aria-selected', b.dataset.m === mode));
+    $('#auth-title').textContent = mode === 'up' ? 'Buat akun Cicip' : 'Masuk ke Cicip';
+    $('#auth-sub').textContent = mode === 'up' ? 'Satu akun untuk memberi rating, berkomentar, dan mendaftarkan usaha. Tanpa email.' : 'Selamat datang kembali.';
+    $('#fld-name').hidden = mode !== 'up'; $('#u-help').hidden = $('#p-help').hidden = mode !== 'up';
+    $('#a-pass').autocomplete = mode === 'up' ? 'new-password' : 'current-password';
+    $('#a-go').textContent = mode === 'up' ? 'Buat akun' : 'Masuk'; $('#a-err').textContent = '';
+  };
+  paint();
+  $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { mode = b.dataset.m; paint(); } });
+  $('#a-user').addEventListener('input', e => { e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); });
+  $('#auth').addEventListener('submit', async e => {
+    e.preventDefault();
+    const u = $('#a-user').value, pw = $('#a-pass').value, nm = $('#a-name').value.trim();
+    if (mode === 'up' && nm.length < 2) { $('#a-err').textContent = ERR.BAD_NAME; return $('#a-name').focus(); }
+    if (!/^[a-z0-9_]{3,24}$/.test(u)) { $('#a-err').textContent = ERR.BAD_USERNAME; return $('#a-user').focus(); }
+    if (pw.length < 8) { $('#a-err').textContent = mode === 'up' ? ERR.BAD_PASSWORD : ERR.BAD_LOGIN; return $('#a-pass').focus(); }
+    $('#a-go').disabled = true; $('#a-err').textContent = '';
+    try {
+      const r = mode === 'up' ? await rpc('cicip_signup', { p_username: u, p_password: pw, p_name: nm }) : await rpc('cicip_login', { p_username: u, p_password: pw });
+      token = r.token; localStorage.setItem('cicip:token', token);
+      await loadMe(); toast(mode === 'up' ? `Akun dibuat. Halo, ${me.name}!` : `Halo lagi, ${me.name}!`);
+      location.hash = '#' + next;
+    } catch (err) { $('#a-err').textContent = errText(err); $('#a-go').disabled = false; }
+  });
+}
+
+/* ---------- account ---------- */
+async function viewAccount() {
+  if (!token || !(await loadMe())) return needLogin('/akun');
+  app.innerHTML = `<div class="wrap" style="padding-bottom:80px">
+    <div class="acc-head">
+      <div><p class="eyebrow">Akun</p><h1 style="font-size:clamp(30px, 4vw, 42px);margin-top:6px">Halo, ${esc(me.name)}</h1><p class="muted small">@${esc(me.username)}</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="#/akun/usaha/baru">${ICON.plus}Daftarkan usaha</a><button class="btn btn-ghost" id="logout" type="button">Keluar</button></div>
+    </div>
+    <section class="panel" aria-labelledby="mine-title">
+      <h2 id="mine-title">Usaha saya</h2>
+      ${me.places.length ? `<div class="mine">${me.places.map(p => `
+        <div class="mine-item">
+          <div class="ph">${photo(p.photo_url, p.name)}</div>
+          <div><span class="cat">${CATS[p.category]}</span><h3>${esc(p.name)}</h3><div>${stars(p.stars)} <span class="meta">${p.ratings} rating · ${p.comments} komentar</span></div></div>
+          <div class="acts"><a class="btn btn-soft btn-sm" href="#/u/${p.slug}">Lihat</a><a class="btn btn-ghost btn-sm" href="#/akun/usaha/${p.id}">Ubah</a></div>
+        </div>`).join('')}</div>`
+      : `<p class="muted">Belum ada usaha. Daftarkan usaha kuliner Anda agar pembeli bisa menemukan dan menilainya.</p><a class="btn btn-primary" href="#/akun/usaha/baru" style="margin-top:14px">${ICON.plus}Daftarkan usaha pertama</a>`}
+    </section>
+    <section class="panel" aria-labelledby="rated-title">
+      <h2 id="rated-title">Rating yang saya beri</h2>
+      ${me.rated.length ? `<ul class="rated">${me.rated.map(r => `<li><a href="#/u/${r.slug}"><span>${esc(r.place)}</span><span>${stars(r.stars)}</span></a></li>`).join('')}</ul>` : '<p class="muted">Belum ada. <a href="#/">Jelajahi UMKM</a> dan beri rating untuk yang pernah Anda coba.</p>'}
+    </section>
+  </div>`;
+  $('#logout').addEventListener('click', async () => { try { await rpc('cicip_logout', { p_token: token }); } catch {} signOutLocal(); toast('Anda sudah keluar'); location.hash = '#/'; });
+}
+
+/* ---------- create / edit place ---------- */
+async function viewEdit(m) {
+  const isNew = m[1] === 'baru';
+  if (!token || !(await loadMe())) return needLogin(isNew ? '/akun/usaha/baru' : '/akun');
+  const p = isNew ? { name: '', category: 'warung-makan', description: '', district: '', city: '', address: '', maps_url: '', hours: '', whatsapp: '', price_min: '', price_max: '', photo_url: '', menu: [{ name: '', price: '', fav: true }] }
+    : me.places.find(x => x.id === m[1]);
+  if (!p) { app.innerHTML = `<div class="wrap empty"><h2>Usaha tidak ditemukan</h2><p><a href="#/akun">Kembali ke akun</a></p></div>`; return; }
+  let photoUrl = p.photo_url || '';
+  const num = v => v === '' || v == null ? '' : Number(v).toLocaleString('id-ID');
+  app.innerHTML = `<div class="wrap"><form class="form-wide" id="pf" novalidate>
+    <a class="back" href="#/akun">${ICON.back}Akun saya</a>
+    <h1 style="font-size:clamp(30px, 4vw, 42px)">${isNew ? 'Daftarkan usaha' : 'Ubah data usaha'}</h1>
+    <p class="muted" style="margin-top:6px">${isNew ? 'Langsung tampil setelah disimpan. Semua bisa diubah lagi nanti.' : 'Perubahan langsung terlihat oleh pembeli.'}</p>
+
+    <section class="panel" style="margin-top:22px">
+      <h2>Tentang usaha</h2>
+      <div class="field"><label for="f-name">Nama usaha *</label><input id="f-name" maxlength="60" value="${esc(p.name)}" placeholder="Misalnya: Nasi Uduk Mpok Ati"></div>
+      <div class="two">
+        <div class="field"><label for="f-cat">Kategori *</label><select id="f-cat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${k === p.category ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label for="f-hours">Jam buka</label><input id="f-hours" maxlength="80" value="${esc(p.hours || '')}" placeholder="06.00–10.30, tutup Minggu"></div>
+      </div>
+      <div class="field"><label for="f-desc">Deskripsi singkat</label><textarea id="f-desc" maxlength="600" placeholder="Apa yang membuat masakan Anda istimewa?">${esc(p.description || '')}</textarea></div>
+      <div class="field"><span class="lbl">Foto utama</span>
+        <div class="photo-pick"><div class="prev" id="f-prev">${photoUrl ? `<img src="${esc(photoUrl)}" alt="Foto usaha">` : `<div class="ph-blank">${ICON.plate}</div>`}</div>
+          <div><input type="file" id="f-photo" accept="image/*" hidden><button class="btn btn-soft btn-sm" type="button" id="f-photo-btn">${photoUrl ? 'Ganti foto' : 'Pilih foto'}</button>
+          <p class="help" id="f-photo-help">Foto makanan andalan, posisi mendatar. Diperkecil otomatis sebelum diunggah.</p></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Lokasi & kontak</h2>
+      <div class="two">
+        <div class="field"><label for="f-district">Kecamatan / daerah *</label><input id="f-district" maxlength="40" value="${esc(p.district)}" placeholder="Tebet"></div>
+        <div class="field"><label for="f-city">Kota / kabupaten *</label><input id="f-city" maxlength="40" value="${esc(p.city)}" placeholder="Jakarta Selatan"></div>
+      </div>
+      <div class="field"><label for="f-addr">Patokan alamat</label><input id="f-addr" maxlength="160" value="${esc(p.address || '')}" placeholder="Jl. Tebet Raya, depan minimarket"></div>
+      <div class="two">
+        <div class="field"><label for="f-wa">Nomor WhatsApp</label><input id="f-wa" inputmode="tel" maxlength="16" value="${esc(p.whatsapp || '')}" placeholder="0812xxxxxxxx"><p class="help">Pembeli bisa langsung memesan lewat WhatsApp.</p></div>
+        <div class="field"><label for="f-maps">Tautan Google Maps</label><input id="f-maps" inputmode="url" maxlength="300" value="${esc(p.maps_url || '')}" placeholder="https://maps.app.goo.gl/…"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Harga & menu</h2>
+      <div class="two">
+        <div class="field"><label for="f-pmin">Harga termurah (Rp) *</label><input id="f-pmin" inputmode="numeric" value="${num(p.price_min)}" placeholder="8.000"></div>
+        <div class="field"><label for="f-pmax">Harga termahal (Rp) *</label><input id="f-pmax" inputmode="numeric" value="${num(p.price_max)}" placeholder="25.000"></div>
+      </div>
+      <div class="field"><span class="lbl">Daftar menu</span><p class="help" style="margin:-2px 0 10px">Tandai menu andalan agar tampil di kartu usaha Anda.</p>
+        <div class="menu-edit" id="f-menu"></div>
+        <button class="btn btn-soft btn-sm" type="button" id="f-add" style="margin-top:10px">${ICON.plus}Tambah menu</button>
+      </div>
+    </section>
+
+    <p class="err" id="f-err" aria-live="polite"></p>
+    <div class="sticky-save">
+      ${!isNew ? `<button class="btn btn-danger" type="button" id="f-del" style="margin-right:auto">${ICON.trash}Hapus usaha</button>` : ''}
+      <a class="btn btn-ghost" href="#/akun">Batal</a>
+      <button class="btn btn-primary" type="submit" id="f-save">${isNew ? 'Simpan & tampilkan' : 'Simpan perubahan'}</button>
+    </div>
+  </form></div>`;
+
+  const menuRow = (it = { name: '', price: '', fav: false }) => {
+    $('#f-menu').insertAdjacentHTML('beforeend', `<div class="mrow">
+      <input type="text" maxlength="50" placeholder="Nama menu" value="${esc(it.name)}" aria-label="Nama menu">
+      <input inputmode="numeric" placeholder="Harga" value="${num(it.price)}" aria-label="Harga menu">
+      <label><input type="checkbox" ${it.fav ? 'checked' : ''}> Andalan</label>
+      <button class="icon-btn" type="button" aria-label="Hapus menu">${ICON.trash}</button></div>`);
+  };
+  (p.menu.length ? p.menu : [{ name: '', price: '', fav: true }]).forEach(menuRow);
+  $('#f-add').addEventListener('click', () => { if ($$('#f-menu .mrow').length >= 30) return toast('Maksimal 30 menu'); menuRow(); $('#f-menu .mrow:last-child input').focus(); });
+  $('#f-menu').addEventListener('click', e => { const b = e.target.closest('.icon-btn'); if (b) b.closest('.mrow').remove(); });
+  app.addEventListener('input', e => { if (e.target.matches('#f-pmin, #f-pmax, #f-menu input[inputmode="numeric"]')) { const n = e.target.value.replace(/\D/g, '').slice(0, 8); e.target.value = n ? (+n).toLocaleString('id-ID') : ''; } });
+
+  $('#f-photo-btn').addEventListener('click', () => $('#f-photo').click());
+  $('#f-photo').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!f.type.startsWith('image/')) return toast('Pilih berkas gambar (JPG, PNG, atau WEBP).');
+    $('#f-photo-help').textContent = 'Mengunggah foto…'; $('#f-save').disabled = true;
+    try {
+      const blob = await shrink(f);
+      const res = await fetch(SB + '/functions/v1/cicip-upload', { method: 'POST', headers: { apikey: KEY, 'x-cicip-token': token, 'Content-Type': 'image/jpeg' }, body: blob });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error);
+      photoUrl = d.url;
+      $('#f-prev').innerHTML = `<img src="${esc(photoUrl)}" alt="Foto usaha">`; $('#f-photo-btn').textContent = 'Ganti foto';
+      $('#f-photo-help').textContent = 'Foto terunggah. Jangan lupa simpan.';
+    } catch (err) { $('#f-photo-help').textContent = err.message === 'NO_SESSION' ? ERR.NO_SESSION : 'Gagal mengunggah foto. Coba foto lain.'; }
+    $('#f-save').disabled = false; e.target.value = '';
+  });
+
+  $('#pf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const val = id => $(id).value.trim(), n = id => +$(id).value.replace(/\D/g, '');
+    const err = (m, id) => { $('#f-err').textContent = m; if (id) $(id).focus(); };
+    if (val('#f-name').length < 2) return err('Isi nama usaha.', '#f-name');
+    if (val('#f-district').length < 2) return err('Isi kecamatan atau daerah.', '#f-district');
+    if (val('#f-city').length < 2) return err('Isi kota atau kabupaten.', '#f-city');
+    if (n('#f-pmin') < 500) return err('Isi harga termurah (minimal Rp500).', '#f-pmin');
+    if (n('#f-pmax') < n('#f-pmin')) return err('Harga termahal tidak boleh lebih kecil dari harga termurah.', '#f-pmax');
+    const wa = val('#f-wa').replace(/\D/g, '');
+    if (wa && !/^(08|628)\d{7,12}$/.test(wa)) return err('Nomor WhatsApp diawali 08 atau 62, 9–14 digit.', '#f-wa');
+    if (val('#f-maps') && !/^https:\/\//.test(val('#f-maps'))) return err('Tautan peta harus diawali https://', '#f-maps');
+    const menu = $$('#f-menu .mrow').map(r => ({ name: r.children[0].value.trim(), price: r.children[1].value.replace(/\D/g, ''), fav: r.querySelector('[type="checkbox"]').checked })).filter(i => i.name || i.price);
+    const bad = menu.findIndex(i => !i.name || i.price === '');
+    if (bad >= 0) return err(`Menu ke-${bad + 1} perlu nama dan harga.`, null);
+    $('#f-err').textContent = ''; $('#f-save').disabled = true;
+    try {
+      const r = await rpc('cicip_place_save', { p_token: token, p: { id: isNew ? null : p.id, name: val('#f-name'), category: $('#f-cat').value, description: val('#f-desc'),
+        district: val('#f-district'), city: val('#f-city'), address: val('#f-addr'), maps_url: val('#f-maps'), hours: val('#f-hours'), whatsapp: wa,
+        price_min: n('#f-pmin'), price_max: n('#f-pmax'), photo_url: photoUrl || null, menu } });
+      toast(isNew ? 'Usaha Anda sudah tampil di Cicip!' : 'Perubahan disimpan');
+      await loadMe(); location.hash = '#/u/' + r.slug;
+    } catch (er) { err(errText(er)); $('#f-save').disabled = false; }
+  });
+  $('#f-del')?.addEventListener('click', async () => {
+    if (!confirm(`Hapus "${p.name}" beserta semua rating dan komentarnya? Ini tidak bisa dibatalkan.`)) return;
+    try { await rpc('cicip_place_delete', { p_token: token, p_id: p.id }); toast('Usaha dihapus'); await loadMe(); location.hash = '#/akun'; } catch (er) { toast(errText(er)); }
+  });
+}
+// resizes to at most 1400 px on the long side and re-encodes as JPEG, which also drops the photo's location metadata
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  for (const q of [0.82, 0.7, 0.55]) {
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if (b.size < 580000) return b;
+  }
+  throw new Error('TOO_BIG');
+}
+
+loadMe().then(route);
+</script>
+</body>
+</html>
