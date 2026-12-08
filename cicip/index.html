@@ -71,7 +71,7 @@
   /* home hero: a full-width yellow banner */
   .hero{background:var(--yellow);border-bottom:2px solid var(--ink);padding:clamp(34px, 5vw, 64px) 0}
   .hero .wrap{display:grid;grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr);gap:clamp(24px, 4vw, 52px);align-items:center}
-  .hero h1{font-size:clamp(54px, 8.4vw, 118px);margin:16px 0 18px;line-height:.86}
+  .hero h1{font-size:clamp(54px, 8.4vw, 118px);margin:16px 0 6px;line-height:.86}
   .hero h1 em{font-style:normal;color:var(--red)}
   .hero p.lead{font-size:18px;max-width:50ch;color:var(--ink2)}
   .search{display:flex;margin-top:26px;max-width:600px;border:2px solid var(--ink);background:var(--white)}
@@ -83,7 +83,7 @@
   .hero-note a:hover{color:var(--red)}
   .mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:190px 190px;gap:10px}
   .mosaic a{position:relative;overflow:hidden;background:var(--ink);text-decoration:none;color:#fff;border:2px solid var(--ink)}
-  .mosaic a:first-child{grid-row:span 2}
+  .mosaic a:first-of-type{grid-row:span 2}
   .mosaic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
   .mosaic a:hover img{transform:scale(1.03)}
   .mosaic span{position:absolute;left:0;bottom:0;right:0;background:var(--ink);padding:7px 10px;font-size:13px;line-height:1.3;display:flex;justify-content:space-between;gap:8px}
@@ -320,7 +320,7 @@
   .hero .eyebrow,.hero h1,.hero p.lead,.hero .search,.hero .hero-note{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
   .hero h1{animation-delay:.06s} .hero p.lead{animation-delay:.14s} .hero .search{animation-delay:.2s} .hero .hero-note{animation-delay:.26s}
   .mosaic a{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
-  .mosaic a:nth-child(2){animation-delay:.12s} .mosaic a:nth-child(3){animation-delay:.22s}
+  .mosaic a:nth-of-type(2){animation-delay:.12s} .mosaic a:nth-of-type(3){animation-delay:.22s}
   @keyframes up{from{opacity:0;transform:translateY(18px)}}
   @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
   .rows .ph img,.board img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
@@ -338,20 +338,28 @@
   @keyframes settle{from{transform:scale(1.06)}}
   .stars::after{transition:width .6s cubic-bezier(.2,.7,.2,1)}
 
-  /* two long marker strokes sweep across the banner behind the text and photos: a loose Z with one sharp
-     lightning turn each, edges roughened by the #marker filter, drawn in once on load */
+  /* marker accents, each anchored to what it decorates so they land in place at any width:
+     a black double stroke under the headline that runs off the left edge, a white stroke behind the photos,
+     and three short "energy" ticks at the photo corner. Edges roughened by #marker, drawn in once. */
   .hero{position:relative;overflow:hidden}
-  .hero .wrap{position:relative;z-index:1}
-  .sweep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-  .sweep path{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:8;vector-effect:non-scaling-stroke;filter:url(#marker);
-    stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s cubic-bezier(.55,.05,.3,1) forwards}
-  .sweep .s1{animation-delay:.45s}
-  .sweep .s2{animation-delay:.9s;stroke-width:7;opacity:.9}
+  .mk{display:block;overflow:visible;pointer-events:none}
+  .mk path{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:url(#marker);stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.55,.05,.3,1) forwards}
+  .mk-under{width:calc(100% + var(--pad) + 40px);height:46px;margin:-4px 0 14px calc(-1 * var(--pad) - 40px)}
+  .mk-under path{stroke:var(--ink);stroke-width:9;animation-delay:.5s;animation-duration:1.1s}
+  .mk-under path.echo{stroke-width:3;opacity:.8;animation-delay:1.05s;animation-duration:.8s}
+  .mosaic{position:relative;isolation:isolate}
+  .mk-behind{position:absolute;z-index:-1;left:12%;top:-130px;width:110%;height:calc(100% + 260px)}
+  .mk-behind path{stroke:#fff;stroke-width:10;animation-delay:.85s;animation-duration:1.2s}
+  .mk-behind path.echo{stroke-width:3.5;opacity:.85;animation-delay:1.35s;animation-duration:.9s}
+  .mk-ticks{position:absolute;z-index:2;left:-44px;top:-42px;width:58px;height:58px}
+  .mk-ticks path{stroke:var(--ink);stroke-width:5;animation-duration:.25s}
+  .mk-ticks path:nth-child(1){animation-delay:1.5s} .mk-ticks path:nth-child(2){animation-delay:1.6s} .mk-ticks path:nth-child(3){animation-delay:1.7s}
   @keyframes draw{to{stroke-dashoffset:0}}
+  @media (max-width: 980px){ .mk-behind{left:30%;top:-8px;width:80%;height:calc(100% + 40px)} .mk-ticks{display:none} }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
     .rv{opacity:1;transform:none}
-    .sweep path{stroke-dashoffset:0}
+    .mk path{stroke-dashoffset:0}
   }
 </style>
 </head>
@@ -475,14 +483,14 @@ async function viewHome() {
   const pics = list.filter(p => p.photo_url).slice(0, 3);
   app.innerHTML = `<div>
     <section class="hero">
-      <svg class="sweep" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-        <path class="s1" pathLength="1" d="M-30 285 C140 292 330 372 560 470 C640 505 705 540 760 570 L512 642 C780 705 1120 800 1660 965"/>
-        <path class="s2" pathLength="1" d="M560 -20 C760 70 1000 185 1180 296 C1228 326 1252 350 1268 372 L905 380 C1040 470 1195 600 1318 702 C1380 752 1440 792 1520 830"/>
-      </svg>
       <div class="wrap">
         <div>
           <p class="eyebrow">Rating kuliner UMKM</p>
           <h1>Makanan UMKM yang <em>beneran enak</em>, kata pembelinya.</h1>
+          <svg class="mk mk-under" viewBox="0 0 760 46" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M0 30 C110 27 230 33 360 27 C380 26 392 24 404 22 L426 7 L438 36 L458 17 C540 14 640 20 752 14"/>
+            <path class="echo" pathLength="1" d="M60 40 C200 36 330 41 470 35 C560 32 640 33 700 30"/>
+          </svg>
           <p class="lead">Rating rasa, kualitas, dan pelayanan dari orang yang sudah makan di sana. Khusus warung, jajanan, kopi, dan katering rumahan.</p>
           <form class="search" id="hero-search" role="search">
             ${ICON.search}<input id="hero-q" placeholder="Cari nasi uduk, sate, kopi aren, atau kota…" aria-label="Cari UMKM">
@@ -490,7 +498,13 @@ async function viewHome() {
           </form>
           <p class="hero-note">Punya usaha kuliner? <a href="${me ? '#/akun/usaha/baru' : '#/masuk?daftar=1&next=/akun/usaha/baru'}">Daftarkan gratis dalam 3 menit →</a></p>
         </div>
-        <div class="mosaic">${pics.map(p => `<a href="#/u/${p.slug}">${photo(p.photo_url, p.name)}<span><b>${esc(p.name)}</b><em>★ ${p.stars ?? '–'}</em></span></a>`).join('')}</div>
+        <div class="mosaic">
+          <svg class="mk mk-behind" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M10 0 C70 110 130 220 182 318 C188 330 192 338 196 346 L168 350 L226 372 C262 470 312 590 392 700"/>
+            <path class="echo" pathLength="1" d="M44 30 C100 130 150 225 196 300"/>
+          </svg>
+          <svg class="mk mk-ticks" viewBox="0 0 58 58" aria-hidden="true"><path pathLength="1" d="M46 50 L26 40"/><path pathLength="1" d="M48 40 L36 20"/><path pathLength="1" d="M54 36 L52 12"/></svg>
+          ${pics.map(p => `<a href="#/u/${p.slug}">${photo(p.photo_url, p.name)}<span><b>${esc(p.name)}</b><em>★ ${p.stars ?? '–'}</em></span></a>`).join('')}</div>
       </div>
     </section>
 
