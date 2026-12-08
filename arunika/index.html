@@ -436,18 +436,17 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { Water } from 'three/addons/objects/Water.js';
 
 const canvas = document.getElementById('scene');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 760px)').matches;
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-let pr = Math.min(devicePixelRatio, mobile ? 1.25 : 1.5);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+let pr = Math.min(devicePixelRatio, mobile ? 1 : 1.25);
 renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.5;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !mobile; // phones: the baked lightmap already holds the house's shadows
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false; // the scene is static: shadows are redrawn only when something changes
 
@@ -509,7 +508,7 @@ M.plaster.color.set(0xf2f1ee); M.floor.color.set(0xcfcdc9);
 const waterNormals = texLoader.load('assets/tex/waternormals.jpg');
 waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
 const poolNormals = waterNormals.clone(); poolNormals.repeat.set(2, 1); poolNormals.needsUpdate = true;
-M.water = new THREE.MeshPhysicalMaterial({ color: 0x2a9bb3, roughness: 0.03, transparent: true, opacity: 0.78, normalMap: poolNormals, normalScale: new THREE.Vector2(0.3, 0.3), clearcoat: 0.6, envMapIntensity: 0.7, depthWrite: false });
+M.water = new THREE.MeshStandardMaterial({ color: 0x2a9bb3, roughness: 0.03, transparent: true, opacity: 0.78, normalMap: poolNormals, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 0.9, emissive: 0x3fc8e8, emissiveIntensity: 0, depthWrite: false });
 
 // sun matching the sky
 const sun = new THREE.DirectionalLight(0xffd2a8, 3.2);
@@ -570,11 +569,6 @@ plane(0.04, 3, 7, M.glass, 6.3, 2.1, 0);
 plane(9.6, 2.6, 0.04, M.glass, 1.5, 5.4, 3.2);
 plane(9.6, 1, 0.03, M.glass, 1.5, 4.6, 3.6);
 const water = plane(8.8, 0.02, 3.4, M.water, 0, 0.18, 6.6);
-const poolLight = new THREE.PointLight(0x7fe3ff, 0.6, 6, 2); poolLight.position.set(0, -0.6, 6.6); house.add(poolLight);
-const lamps = [];
-for (const [x, y, z, i] of [[-3, 2.8, -1, 9], [3, 2.8, -1, 9], [1.5, 6.1, -1, 7], [-2, 6.1, -1, 5]]) {
-  const p = new THREE.PointLight(0xffd6a8, i, 9, 2); p.position.set(x, y, z); p.userData.base = i; house.add(p); lamps.push(p);
-}
 // the baked warm boxes get a live emissive copy for the night switch
 for (const [w, h, d, x, y, z] of [[0.5, 0.5, 0.5, -4.7, 2.6, -2.6], [2.4, 0.04, 0.5, 2.5, 3.62, -1], [3, 0.04, 2, 0, 6.88, -1]]) plane(w + 0.01, h + 0.01, d + 0.01, M.warm, x, y, z);
 
@@ -594,8 +588,8 @@ const SEG = mobile ? 160 : 240, SIZE = 700;
 const tg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); tg.rotateX(-Math.PI / 2); tg.translate(140, 0, 0);
 { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i))); tg.computeVertexNormals(); }
 const grassT = tex('sparse_grass_diff', 1, true), sandT = tex('coast_sand_01_diff', 1, true), rockT = tex('cliff_side_diff', 1, true);
-const groundN = tex('sparse_grass_nor_gl', 1), rockN = tex('cliff_side_nor_gl', 1);
-const terrainMat = new THREE.MeshStandardMaterial({ map: grassT, normalMap: groundN, roughness: 0.95, color: 0xffffff });
+const rockN = tex('cliff_side_nor_gl', 1);
+const terrainMat = new THREE.MeshStandardMaterial({ map: grassT, roughness: 0.95, color: 0xffffff });
 terrainMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, { tSand: { value: sandT }, tRock: { value: rockT }, tRockN: { value: rockN } });
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vNW;')
@@ -604,7 +598,6 @@ terrainMat.onBeforeCompile = sh => {
     .replace('#include <map_fragment>', `
       vec2 wuv = vW.xz;
       vec3 g = texture2D(map, wuv * 0.18).rgb * vec3(0.78, 1.0, 0.6);
-      g = mix(g, texture2D(map, wuv * 0.023).rgb * vec3(0.7, 0.95, 0.55), 0.45);
       vec3 sd = texture2D(tSand, wuv * 0.12).rgb * 1.08;
       vec3 rk = texture2D(tRock, vec2(vW.z, vW.y) * 0.09).rgb;
       float slope = 1. - vNW.y;
@@ -615,16 +608,15 @@ terrainMat.onBeforeCompile = sh => {
 };
 const terrain = new THREE.Mesh(tg, terrainMat); terrain.receiveShadow = true; scene.add(terrain);
 
-// ocean with real reflections
-const ocean = new Water(new THREE.PlaneGeometry(20000, 20000), {
-  textureWidth: mobile ? 128 : 256, textureHeight: mobile ? 128 : 256, waterNormals,
-  sunDirection: new THREE.Vector3(), sunColor: 0xffffff, waterColor: 0x062a38, distortionScale: 2.6, fog: true,
-});
+// ocean: reflects the sky through the environment map; no second scene render
+const seaNormals = waterNormals.clone(); seaNormals.repeat.set(1200, 1200); seaNormals.needsUpdate = true;
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), new THREE.MeshStandardMaterial({
+  color: 0x0a3442, roughness: 0.12, metalness: 0, normalMap: seaNormals, normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 1.1 }));
 ocean.rotation.x = -Math.PI / 2; ocean.position.set(-10000 + CLIFF - 3, SEA, 0); scene.add(ocean);
 
 // grass blades on the lawn, swaying a little in the wind
 {
-  const N = mobile ? 12000 : 60000;
+  const N = mobile ? 8000 : 40000;
   const blade = new THREE.PlaneGeometry(0.035, 0.26, 1, 2); blade.translate(0, 0.13, 0);
   { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.26; p.setX(i, p.getX(i) * (1 - y * 0.85)); } }
   const gm = new THREE.MeshStandardMaterial({ color: 0x5f7d34, roughness: 0.85, side: THREE.DoubleSide });
@@ -789,8 +781,12 @@ const pointer = new THREE.Vector2();
 const camPos = shots.hero.p.clone(), camTgt = shots.hero.t.clone();
 camera.position.copy(camPos); camera.lookAt(camTgt);
 
+let lastW = 0, lastH = 0, lastPr = 0;
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  // phones fire resize while the address bar slides; reallocating the canvas then stalls the scroll
+  if (w === lastW && h === lastH && pr === lastPr) return;
+  lastW = w; lastH = h; lastPr = pr;
   renderer.setSize(w, h, false); renderer.shadowMap.needsUpdate = true;
   camera.aspect = w / h; camera.fov = w / h < 0.8 ? 52 : 38; camera.updateProjectionMatrix();
 }
@@ -823,30 +819,28 @@ function frame() {
   sun.position.copy(sunDir).multiplyScalar(80); sun.target.position.set(0, 0, 0);
   sun.color.copy(duskSun).lerp(nightSun, night); sun.intensity = 3.2 * (1 - night * 0.92);
   Object.values(M).forEach(m => { if (m.lightMap) m.lightMapIntensity = LMI * (1 - night * 0.85); });
-  lamps.forEach(l => l.intensity = l.userData.base * (1 + night * 4));
-  M.warm.emissiveIntensity = 2 + night * 3;
-  poolLight.intensity = 0.6 + night * 8;
+  M.warm.emissiveIntensity = 2 + night * 5;
+  M.water.emissiveIntensity = night * 1.6;
   stars.material.opacity = night * 0.9;
   renderer.toneMappingExposure = 0.5 + night * 0.4;
   scene.fog.color.setRGB(0.72 - night * 0.66, 0.7 - night * 0.63, 0.71 - night * 0.6);
-  ocean.material.uniforms.sunDirection.value.copy(sunDir);
 
   if (!reduce) {
     poolNormals.offset.set(t * 0.02, t * 0.013);
-    ocean.material.uniforms.time.value = t * 0.5;
+    seaNormals.offset.set(t * 0.004, t * 0.003);
     scene.userData.grassTime.value = t;
   }
   placePins();
   renderer.render(scene, camera);
-  // drop the resolution a step at a time on devices that cannot hold ~45 fps
-  const now = performance.now(); fpsN++;
+  // drop the resolution a step at a time on devices that cannot hold ~55 fps
+  const now = performance.now(); if (now > fpsT) fpsN++;
   if (now - fpsT > 1500) {
     const ms = (now - fpsT) / fpsN; fpsT = now; fpsN = 0;
-    if (ms > 22 && pr > 0.75) { pr = Math.max(0.75, pr - 0.25); renderer.setPixelRatio(pr); resize(); }
+    if (ms > 18 && pr > 0.6) { pr = Math.max(0.6, pr - 0.15); renderer.setPixelRatio(pr); resize(); }
   }
   requestAnimationFrame(frame);
 }
-let fpsT = performance.now() + 2000, fpsN = 0; // skip the first two seconds of loading
+let fpsT = performance.now() + 6000, fpsN = 0; // skip the loading seconds, when model parsing stalls frames
 frame();
 // show the scene once it draws, even if a model fails to load
 requestAnimationFrame(() => canvas.classList.add('ready'));
