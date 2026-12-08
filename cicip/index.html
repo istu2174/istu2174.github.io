@@ -268,10 +268,25 @@
   .view{animation:in .3s ease both}
   @keyframes in{from{opacity:0;transform:translateY(6px)}}
 
+
+  /* softer corners: rounded enough to feel friendly, still flat and sign-like */
+  .btn,.chip,select.sort,.field input,.field select,.field textarea,.compose textarea,.reply-box textarea,.menu-edit input[type="text"],.menu-edit input[inputmode],.icon-btn{border-radius:10px}
+  .btn-sm,.chip{border-radius:8px}
+  .search{border-radius:12px;overflow:hidden}
+  .search .btn{border-radius:0}
+  .panel,.how,.aspects,.tabs{border-radius:14px;overflow:hidden}
+  .tabs button{border-radius:0}
+  .mosaic a,.d-photo,.rows .ph,.photo-pick .prev,.mine-item .ph{border-radius:12px}
+  .board img,.board .noimg{border-radius:8px}
+  .logo i,.avatar,.eyebrow,.cat,.badge{border-radius:6px}
+  .c .avatar{border-radius:50%}
+  .toast{border-radius:12px}
+  .btn,.chip,.panel,.search,.field input,.field select,.field textarea,.rows .ph,.d-photo,.mosaic a,.how,.aspects,.tabs{border-width:1.5px}
+  .aspects div + div,.how div + div,.tabs button + button,.search .btn{border-width:0 0 0 1.5px}
   @media (max-width: 980px){
     .hero .wrap,.d-top,.d-grid,.board-cols{grid-template-columns:minmax(0, 1fr)}
     .how{grid-template-columns:minmax(0, 1fr)}
-    .how div + div{border-left:0;border-top:2px solid var(--ink)}
+    .how div + div{border-width:1.5px 0 0 0}
   }
   @media (max-width: 680px){
     .nav nav{display:none}
