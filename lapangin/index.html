@@ -781,12 +781,18 @@ shuttle.position.set(30.5, 0.035, -4.4); shuttle.rotation.z = Math.PI / 2.2; sce
 
 // walls: dark green band low, warm white above; the south side stays open toward the camera
 const WH = HALL.h;
-box(HALL.x1 - HALL.x0, WH, 0.3, M.wall, (HALL.x0 + HALL.x1) / 2, WH / 2, HALL.z0, scene, false);
-box(0.3, WH, HALL.z1 - HALL.z0, M.wall, HALL.x0, WH / 2, 0, scene, false);
-box(0.3, WH, HALL.z1 - HALL.z0, M.wall, HALL.x1, WH / 2, 0, scene, false);
-box(HALL.x1 - HALL.x0, 2.4, 0.32, M.wallLow, (HALL.x0 + HALL.x1) / 2, 1.2, HALL.z0 + 0.01, scene, false);
-box(0.32, 2.4, HALL.z1 - HALL.z0, M.wallLow, HALL.x0 + 0.01, 1.2, 0, scene, false);
-box(0.32, 2.4, HALL.z1 - HALL.z0, M.wallLow, HALL.x1 - 0.01, 1.2, 0, scene, false);
+// walls are one-sided planes facing inward: from outside the camera looks straight through them (a cutaway),
+// so orbiting all the way round never parks the view behind a wall
+function wall(w, h, x, y, z, ry, mat) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m);
+}
+const HX = (HALL.x0 + HALL.x1) / 2, LX = HALL.x1 - HALL.x0, LZ = HALL.z1 - HALL.z0;
+for (const [w, x, z, ry] of [[LX, HX, HALL.z0, 0], [LX, HX, HALL.z1, Math.PI], [LZ, HALL.x0, 0, Math.PI / 2], [LZ, HALL.x1, 0, -Math.PI / 2]]) {
+  const dx = Math.round(Math.sin(ry)) * 0.02, dz = Math.round(Math.cos(ry)) * 0.02; // the green band sits just in front
+  wall(w, WH, x, WH / 2, z, ry, M.wall);
+  wall(w, 2.4, x + dx, 1.2, z + dz, ry, M.wallLow);
+}
 // painted name on the back wall
 const muralTex = canvasTex(2048, 360, (g, w, h) => {
   g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
@@ -797,7 +803,7 @@ const muralTex = canvasTex(2048, 360, (g, w, h) => {
 });
 const mural = new THREE.Mesh(new THREE.PlaneGeometry(26, 26 * 360 / 2048), new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.8 }));
 mural.position.set(2, 6, HALL.z0 + 0.76); scene.add(mural);
-box(26.4, 26 * 360 / 2048 + 0.4, 0.1, M.steel, 2, 6, HALL.z0 + 0.66, scene, false);
+wall(26.4, 26 * 360 / 2048 + 0.4, 2, 6, HALL.z0 + 0.7, 0, M.steel); // banner frame, one-sided like the walls
 document.fonts?.ready.then(() => { // redraw once the display font has loaded
   const t = canvasTex(2048, 360, (g, w, h) => {
     g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
@@ -860,24 +866,35 @@ const SHOTS = {
   3: { p: V(25, 6, 15), t: V(32.5, 0, 5), label: 'Badminton 2' },
 };
 const sections = [...document.querySelectorAll('section[data-cam]')];
-function currentShot() {
-  if (S.hover) return S.hover;
-  const mid = (mobile ? innerHeight * 0.6 : innerHeight / 2);
-  let cam = 'hero';
-  for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top < mid) cam = s.dataset.cam; }
-  return cam === 'court' ? S.court : cam;
+const keyOf = s => s.dataset.cam === 'court' ? S.court : s.dataset.cam;
+// the shot follows the scroll position itself: halfway between two sections, the camera is halfway between their shots
+const blend = { p: new THREE.Vector3(), t: new THREE.Vector3(), key: 'hero' };
+function scrollShot() {
+  if (S.hover) { const h = SHOTS[S.hover]; blend.p.copy(h.p); blend.t.copy(h.t); blend.key = S.hover; return blend; }
+  const vh = innerHeight, mid = mobile ? vh * 0.6 : vh / 2;
+  for (let i = 0; i < sections.length; i++) {
+    const r = sections[i].getBoundingClientRect();
+    if (r.bottom >= mid || i === sections.length - 1) {
+      const a = SHOTS[keyOf(sections[i])], next = sections[i + 1], b = next ? SHOTS[keyOf(next)] : a;
+      const f = next ? 1 - THREE.MathUtils.smoothstep(r.bottom, mid - vh * 0.15, mid + vh * 0.45) : 0;
+      blend.p.lerpVectors(a.p, b.p, f); blend.t.lerpVectors(a.t, b.t, f);
+      blend.key = keyOf(f > 0.5 ? next : sections[i]);
+      return blend;
+    }
+  }
+  return blend;
 }
 
 // drag to orbit, with inertia; the shot pulls it back slowly
 const yaw = { v: 0, t: 0 }, pitch = { v: 0, t: 0 };
-let drag = null, vel = 0;
-canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yaw.t, pitch: pitch.t, lx: e.clientX }; canvas.setPointerCapture(e.pointerId); });
+let drag = null, vel = 0, lastTouch = 0;
+canvas.addEventListener('pointerdown', e => { lastTouch = performance.now(); vel = 0; drag = { x: e.clientX, y: e.clientY, yaw: yaw.t, pitch: pitch.t, lx: e.clientX }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (!drag) return;
-  yaw.t = drag.yaw + (e.clientX - drag.x) * 0.005; vel = (e.clientX - drag.lx) * 0.005; drag.lx = e.clientX;
+  yaw.t = drag.yaw + (e.clientX - drag.x) * 0.005; vel = THREE.MathUtils.clamp((e.clientX - drag.lx) * 0.005, -0.08, 0.08); drag.lx = e.clientX; lastTouch = performance.now();
   pitch.t = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * 0.003, -0.25, 0.35);
 });
-const endDrag = () => { drag = null; };
+const endDrag = () => { drag = null; lastTouch = performance.now(); };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 canvas.style.touchAction = 'pan-y';
 
@@ -895,23 +912,29 @@ new ResizeObserver(resize).observe(canvas); resize();
 const camPos = SHOTS.hero.p.clone(), camTgt = SHOTS.hero.t.clone();
 const clock = new THREE.Clock();
 let shotKey = 'hero', fpsT = performance.now() + 5000, fpsN = 0;
+// a hidden or backgrounded tab runs throttled: restart the measurement when it comes back, so that never counts as a slow device
+document.addEventListener('visibilitychange', () => { fpsT = performance.now() + 2000; fpsN = 0; });
 renderer.compileAsync(scene, camera).catch(() => {});
 function frame3d() {
-  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
-  const key3 = currentShot();
+  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, now0 = performance.now();
+  const shot = scrollShot(), key3 = shot.key;
   if (key3 !== shotKey) { shotKey = key3; $('stage-label').textContent = SHOTS[key3].label; }
-  const shot = SHOTS[key3];
   const courtId = typeof key3 === 'number' ? key3 : (S.hover || null);
   frame.visible = !!courtId; if (courtId) setFrame(courtId);
   frameMat.opacity = 0.65 + Math.sin(t * 3) * (reduce ? 0 : 0.25);
 
-  if (!drag) { yaw.t += vel; vel *= 0.92; yaw.t *= 0.985; pitch.t *= 0.985; }
-  yaw.v += (yaw.t - yaw.v) * 0.12; pitch.v += (pitch.t - pitch.v) * 0.12;
+  // after a drag the view keeps spinning a little, then stays put; it drifts home only after 4 s untouched
+  if (!drag) {
+    yaw.t += vel; vel *= Math.pow(0.04, dt);
+    if (now0 - lastTouch > 4000) { const back = 1 - Math.exp(-dt * 0.8); yaw.t -= (yaw.t - Math.round(yaw.t / (Math.PI * 2)) * Math.PI * 2) * back; pitch.t -= pitch.t * back; }
+  }
+  const follow = 1 - Math.exp(-dt * 14);
+  yaw.v += (yaw.t - yaw.v) * follow; pitch.v += (pitch.t - pitch.v) * follow;
   const off = shot.p.clone().sub(shot.t);
   off.applyAxisAngle(V(0, 1, 0), -yaw.v + (reduce ? 0 : Math.sin(t * 0.15) * 0.05));
   off.applyAxisAngle(V(0, 1, 0).cross(off).normalize(), pitch.v);
   const goalP = shot.t.clone().add(off); goalP.y = Math.max(goalP.y, 1.5);
-  const k = reduce ? 1 : 1 - Math.exp(-dt * 2.6); // same glide speed at any frame rate
+  const k = reduce ? 1 : 1 - Math.exp(-dt * 7); // tight but smooth, the same at any frame rate
   camPos.lerp(goalP, k); camTgt.lerp(shot.t, k);
   camera.position.copy(camPos); camera.lookAt(camTgt);
 
