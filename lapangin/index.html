@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapangin — Sewa lapangan futsal & badminton di Kemang</title>
+<meta name="description" content="Sewa lapangan futsal dan badminton di Kemang, Jakarta Selatan. Pilih jam, bayar QRIS, langsung main. Buka 07.00–24.00, mulai Rp50.000 per jam.">
+<meta name="theme-color" content="#f3efe6">
+<meta property="og:title" content="Lapangin — Sewa lapangan futsal & badminton">
+<meta property="og:description" content="Pilih jam, bayar QRIS, langsung main. Futsal dan badminton di Kemang, Jakarta Selatan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3efe6; --paper:#fffdf8; --ink:#101512; --muted:#4d564f; --line:#d9d3c5;
+    --turf:#1f7a3a; --turf-ink:#ffffff; --turf-soft:#e3efe2;
+    --orange:#ff6a1a; --orange-ink:#1d0d02; --orange-soft:#ffe6d6;
+    --dark:#121815; --danger:#b42318;
+    --display:"Barlow Condensed", "Arial Narrow", sans-serif; --body:"Barlow", system-ui, sans-serif;
+    --pad:clamp(20px, 3.4vw, 48px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg)}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 14px;z-index:20}
+  .skip:focus{left:8px}
+
+  /* layout: content column + 3D stage that stays in view */
+  .layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.08fr)}
+  .stage{position:sticky;top:0;height:100lvh;background:#2b2f2c;order:2}
+  #scene{display:block;width:100%;height:100%;opacity:0;transition:opacity .9s}
+  #scene.ready{opacity:1}
+  .stage-tag{position:absolute;left:16px;bottom:16px;background:var(--ink);color:#fff;padding:8px 12px;font:700 14px var(--display);letter-spacing:.06em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+  .stage-tag i{width:10px;height:10px;background:var(--orange);display:block}
+  .stage-hint{position:absolute;right:16px;bottom:16px;background:var(--paper);color:var(--ink);padding:8px 12px;font-size:13px;font-weight:600}
+  main{order:1;min-width:0}
+
+  .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--pad);background:var(--bg);border-bottom:2px solid var(--ink)}
+  .brand{display:flex;align-items:center;gap:10px;font:800 26px/1 var(--display);letter-spacing:.02em;text-decoration:none;text-transform:uppercase}
+  .brand b{width:26px;height:26px;background:var(--turf);display:grid;place-items:center;position:relative}
+  .brand b::after{content:"";width:10px;height:10px;border:2px solid #fff;border-radius:50%}
+  .nav ul{display:flex;gap:22px;list-style:none;font-weight:600;font-size:15px}
+  .nav ul a{text-decoration:none;background:linear-gradient(var(--orange),var(--orange)) 0 100%/0 2px no-repeat;transition:background-size .2s}
+  .nav ul a:hover{background-size:100% 2px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:2px solid var(--ink);font:700 18px var(--display);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .15s, background .15s, box-shadow .15s}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(0,0);box-shadow:0 0 0 var(--ink)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn-primary{background:var(--orange);color:var(--orange-ink)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-light{background:var(--paper);color:var(--ink)}
+  .btn svg{width:18px;height:18px}
+
+  section{padding:clamp(48px, 7vw, 96px) var(--pad);border-bottom:2px solid var(--ink);min-height:100lvh}
+  section,#pay,#ticket{scroll-margin-top:80px}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font:700 15px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--turf)}
+  .kicker::before{content:"";width:22px;height:3px;background:currentColor}
+  h1,h2{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+  h1{font-size:clamp(52px, 6.6vw, 104px);margin:18px 0 22px}
+  h1 em{font-style:normal;color:var(--turf)}
+  h2{font-size:clamp(42px, 4.8vw, 72px);margin:14px 0 18px}
+  .lead{font-size:clamp(17px, 1.3vw, 19px);color:var(--muted);max-width:52ch}
+
+  .hero{display:flex;flex-direction:column;justify-content:center;padding-top:clamp(28px, 4vw, 56px)}
+  .hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .facts{display:grid;grid-template-columns:repeat(3, 1fr);margin-top:44px;border:2px solid var(--ink);background:var(--paper)}
+  .facts div{padding:16px 18px;border-right:2px solid var(--ink)}
+  .facts div:last-child{border-right:0}
+  .facts strong{display:block;font:800 clamp(28px, 2.6vw, 38px)/1 var(--display)}
+  .facts span{font-size:14px;color:var(--muted)}
+
+  .courts{display:grid;gap:16px;margin-top:32px}
+  .court{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:20px;background:var(--paper);border:2px solid var(--ink);transition:transform .15s, box-shadow .15s;text-align:left;width:100%}
+  .court:hover,.court.on{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--turf)}
+  .court .num{font:800 46px/1 var(--display);color:var(--turf);width:56px}
+  .court h3{font:800 28px/1 var(--display);text-transform:uppercase}
+  .court p{font-size:15px;color:var(--muted);margin-top:4px}
+  .court .price{text-align:right;font-size:14px;color:var(--muted);line-height:1.35}
+  .court .price b{display:block;font:800 26px/1 var(--display);color:var(--ink)}
+  .note{margin-top:18px;font-size:14px;color:var(--muted)}
+
+  /* booking */
+  .steps{display:grid;grid-template-columns:minmax(0, 1fr);gap:26px;margin-top:30px}
+  .step h3{display:flex;gap:10px;align-items:baseline;font:800 22px/1 var(--display);text-transform:uppercase;margin-bottom:12px}
+  .step h3 span{background:var(--ink);color:#fff;padding:3px 8px;font-size:17px}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .day{flex:0 0 auto;min-width:68px;padding:10px 8px;background:var(--paper);border:2px solid var(--ink);text-align:center;line-height:1.15}
+  .day small{display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--muted)}
+  .day b{font:800 26px var(--display)}
+  .day[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .day[aria-pressed="true"] small{color:#cfd6d0}
+  .tabs{display:grid;grid-template-columns:repeat(3, 1fr);border:2px solid var(--ink)}
+  .tab{padding:12px 8px;background:var(--paper);border:0;border-right:2px solid var(--ink);font:700 17px var(--display);text-transform:uppercase;letter-spacing:.03em;min-height:48px}
+  .tab:last-child{border-right:0}
+  .tab[aria-pressed="true"]{background:var(--turf);color:#fff}
+  .hours{display:grid;grid-template-columns:repeat(auto-fill, minmax(78px, 1fr));gap:8px}
+  .hour{min-height:48px;padding:6px 4px;background:var(--paper);border:2px solid var(--ink);font:700 18px var(--display);line-height:1.05}
+  .hour small{display:block;font:600 11px var(--body);color:var(--muted)}
+  .hour.busy{background:repeating-linear-gradient(135deg,#e6e1d5 0 6px,#d9d3c5 6px 12px);color:#857f73;border-color:#b9b2a3;cursor:not-allowed}
+  .hour.past{opacity:.38;cursor:not-allowed}
+  .hour.sel{background:var(--orange);color:var(--orange-ink)}
+  .hour.sel small{color:var(--orange-ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);vertical-align:-2px;margin-right:6px;background:var(--paper)}
+  .legend .lb{background:repeating-linear-gradient(135deg,#e6e1d5 0 3px,#d9d3c5 3px 6px);border-color:#b9b2a3}
+  .legend .ls{background:var(--orange)}
+  .dur{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .dur span{font-weight:600;margin-right:4px}
+  .dur button{min-width:64px;min-height:44px;background:var(--paper);border:2px solid var(--ink);font:700 17px var(--display)}
+  .dur button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .dur button:disabled{opacity:.35;cursor:not-allowed}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  .field input{width:100%;min-height:50px;padding:0 14px;background:var(--paper);border:2px solid var(--ink);font-size:16px}
+  .field input[aria-invalid="true"]{border-color:var(--danger)}
+  .field .err{color:var(--danger);font-size:14px;margin-top:6px;min-height:1em}
+  .summary{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;background:var(--ink);color:#fff}
+  .summary p{font-size:15px;color:#cfd6d0}
+  .summary strong{display:block;font:800 34px/1 var(--display);color:#fff}
+  .alert{padding:14px 16px;border:2px solid var(--danger);background:#fdecea;color:#7a1610;font-weight:600}
+  .alert[hidden]{display:none}
+
+  .pay{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;margin-top:30px;padding:22px;background:var(--paper);border:2px solid var(--ink)}
+  .pay canvas{width:200px;height:200px;image-rendering:pixelated;border:2px solid var(--ink);background:#fff;display:block}
+  .pay .qr-note{font-size:12px;color:var(--muted);margin-top:6px;max-width:200px}
+  .pay h3{font:800 30px/1 var(--display);text-transform:uppercase}
+  .pay dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 18px;font-size:15px}
+  .pay dt{color:var(--muted)}
+  .pay dd{font-weight:600}
+  .timer{display:inline-block;font:800 40px/1 var(--display);color:var(--orange);font-variant-numeric:tabular-nums}
+  .pay .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .ticket{margin-top:30px;background:var(--turf);color:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0, 1fr) 200px}
+  .ticket .main{padding:24px}
+  .ticket .code{font:800 clamp(40px, 4vw, 60px)/1 var(--display);letter-spacing:.03em;white-space:nowrap}
+  .ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:16px;font-size:15px}
+  .ticket dt{color:#cfe6d4}
+  .ticket dd{font-weight:600}
+  .ticket .stub{padding:24px 22px;border-left:3px dashed rgba(255,255,255,.6);display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:#196a31}
+  .ticket .stub b{font:800 26px/1 var(--display);text-transform:uppercase}
+
+  /* schedule board */
+  .board-wrap{margin-top:28px;overflow-x:auto;border:2px solid var(--ink);background:var(--paper)}
+  .board{display:grid;grid-template-columns:132px repeat(17, minmax(44px, 1fr));min-width:900px}
+  .board > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:52px;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .board .bh{font:700 15px var(--display);background:var(--ink);color:#fff;min-height:38px;border-color:#2b332e}
+  .board .bc{justify-content:flex-start;padding:0 12px;font:800 17px/1.05 var(--display);text-transform:uppercase;position:sticky;left:0;background:var(--paper);z-index:1;border-right:2px solid var(--ink)}
+  .board .slot{position:relative}
+  .board .slot.paid::after,.board .slot.hold::after{content:attr(data-i);position:absolute;inset:6px 3px;display:grid;place-items:center;font:700 14px var(--display)}
+  .board .slot.paid::after{background:var(--turf);color:#fff}
+  .board .slot.hold::after{background:repeating-linear-gradient(135deg,var(--orange) 0 6px,#ff8d4d 6px 12px);color:var(--orange-ink)}
+  .board .slot.past{background:#efebe1}
+  .board-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}
+  .board-meta i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin:0 6px 0 14px}
+
+  footer{padding:48px var(--pad);background:var(--dark);color:#e8ece9}
+  footer .cols{display:grid;grid-template-columns:repeat(3, 1fr);gap:24px}
+  footer h4{font:800 20px var(--display);text-transform:uppercase;margin-bottom:8px;color:#fff}
+  footer p,footer a{font-size:15px;color:#c3cbc5}
+  footer .demo{margin-top:30px;padding-top:18px;border-top:1px solid #2f3833;font-size:13px;color:#98a29b}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  .enter{animation:enter .8s cubic-bezier(.2,.7,.2,1) both}
+  .enter:nth-child(2){animation-delay:.08s}.enter:nth-child(3){animation-delay:.16s}.enter:nth-child(4){animation-delay:.24s}.enter:nth-child(5){animation-delay:.32s}
+  @keyframes enter{from{opacity:0;transform:translateY(22px)}}
+
+  @media (max-width: 960px){
+    .layout{display:block}
+    .stage{position:sticky;top:0;height:38svh;z-index:4;border-bottom:2px solid var(--ink)}
+    .stage-hint{display:none}
+    .nav{position:static}
+    .nav ul{display:none}
+    section{min-height:auto}
+    .fields{grid-template-columns:1fr}
+    .pay{grid-template-columns:1fr}
+    .ticket{grid-template-columns:1fr}
+    .ticket .stub{border-left:0;border-top:3px dashed rgba(255,255,255,.6)}
+    footer .cols{grid-template-columns:1fr}
+  }
+  @media (max-width: 520px){
+    .facts{grid-template-columns:1fr}
+    .facts div{border-right:0;border-bottom:2px solid var(--ink)}
+    .facts div:last-child{border-bottom:0}
+    .court{grid-template-columns:auto 1fr}
+    .court .price{grid-column:1 / -1;text-align:left;display:flex;gap:18px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .reveal,.enter{opacity:1;transform:none;animation:none;transition:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#booking">Langsung ke pemesanan</a>
+<div class="layout">
+  <div class="stage" aria-label="Tampilan 3D GOR Lapangin">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="stage-tag"><i></i><span id="stage-label">GOR Lapangin</span></div>
+    <div class="stage-hint">Geser untuk memutar</div>
+  </div>
+
+  <main id="top">
+    <nav class="nav" aria-label="Utama">
+      <a class="brand" href="#top"><b aria-hidden="true"></b>Lapangin</a>
+      <ul>
+        <li><a href="#lapangan">Lapangan</a></li>
+        <li><a href="#booking">Pesan</a></li>
+        <li><a href="#jadwal">Jadwal hari ini</a></li>
+      </ul>
+      <a class="btn btn-dark" href="#booking">Pesan jam</a>
+    </nav>
+
+    <section class="hero" data-cam="hero" aria-labelledby="hero-title">
+      <span class="kicker enter">GOR · Kemang, Jakarta Selatan</span>
+      <h1 id="hero-title" class="enter">Sewa lapangan <em>futsal &amp; badminton</em>, bayar QRIS, langsung main.</h1>
+      <p class="lead enter">Pilih jam yang masih kosong, slot Anda kami tahan 10 menit selama pembayaran, lalu kode booking langsung terbit. Tidak perlu menelepon atau menunggu konfirmasi admin.</p>
+      <div class="actions enter">
+        <a class="btn btn-primary" href="#booking">Pilih jadwal
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-light" href="#jadwal">Lihat jadwal hari ini</a>
+      </div>
+      <div class="facts enter">
+        <div><strong>07–24</strong><span>Buka setiap hari</span></div>
+        <div><strong>Rp50rb</strong><span>Mulai per jam</span></div>
+        <div><strong>3</strong><span>Lapangan indoor</span></div>
+      </div>
+    </section>
+
+    <section id="lapangan" data-cam="hall" aria-labelledby="lap-title">
+      <span class="kicker">Lapangan</span>
+      <h2 id="lap-title">Tiga lapangan di bawah satu atap</h2>
+      <p class="lead">Satu lapangan futsal ukuran standar dan dua lapangan badminton. Arahkan kursor ke salah satu lapangan untuk melihatnya di model 3D.</p>
+      <div class="courts" id="court-list"></div>
+      <p class="note">Tarif malam berlaku mulai pukul 17.00. Harga sudah termasuk lampu, bola atau net, dan ruang ganti.</p>
+    </section>
+
+    <section id="booking" data-cam="court" aria-labelledby="book-title">
+      <span class="kicker">Pemesanan</span>
+      <h2 id="book-title">Pesan dalam empat langkah</h2>
+
+      <div id="book-form">
+        <div class="steps">
+          <div class="step">
+            <h3><span>1</span>Tanggal</h3>
+            <div class="days" id="days" role="group" aria-label="Pilih tanggal"></div>
+          </div>
+          <div class="step">
+            <h3><span>2</span>Lapangan</h3>
+            <div class="tabs" id="tabs" role="group" aria-label="Pilih lapangan"></div>
+          </div>
+          <div class="step">
+            <h3><span>3</span>Jam mulai &amp; durasi</h3>
+            <div class="hours" id="hours" role="group" aria-label="Pilih jam mulai"></div>
+            <div class="legend"><span><i></i>Kosong</span><span><i class="lb"></i>Sudah dipesan</span><span><i class="ls"></i>Pilihan Anda</span></div>
+            <div class="dur" id="dur" role="group" aria-label="Durasi"><span>Durasi</span></div>
+          </div>
+          <form class="step" id="form" novalidate>
+            <h3><span>4</span>Data pemesan</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="f-name">Nama</label>
+                <input id="f-name" name="name" autocomplete="name" maxlength="60" required aria-describedby="e-name">
+                <p class="err" id="e-name" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="f-phone">Nomor WhatsApp</label>
+                <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" required aria-describedby="e-phone">
+                <p class="err" id="e-phone" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="alert" id="book-alert" role="alert" hidden></div>
+            <div class="summary" style="margin-top:16px">
+              <div><p id="sum-text">Pilih jam mulai terlebih dahulu.</p><strong id="sum-price">Rp0</strong></div>
+              <button class="btn btn-primary" id="submit" type="submit" disabled>Tahan slot &amp; bayar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="pay" class="pay" hidden aria-live="polite">
+        <div>
+          <canvas id="qr" width="29" height="29" aria-label="Kode QRIS simulasi"></canvas>
+          <p class="qr-note">QRIS simulasi untuk demo, tidak dapat dipindai.</p>
+        </div>
+        <div>
+          <h3>Selesaikan pembayaran</h3>
+          <p>Slot ditahan selama <span class="timer" id="timer">10:00</span></p>
+          <dl id="pay-dl"></dl>
+          <div class="alert" id="pay-alert" role="alert" hidden></div>
+          <div class="actions">
+            <button class="btn btn-primary" id="paid-btn" type="button">Saya sudah bayar</button>
+            <button class="btn btn-light" id="cancel-btn" type="button">Batalkan</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ticket" class="ticket" hidden>
+        <div class="main">
+          <p>Booking terkonfirmasi</p>
+          <div class="code" id="t-code">LP-000000</div>
+          <dl id="t-dl"></dl>
+        </div>
+        <div class="stub">
+          <b>Tunjukkan kode ini di meja depan</b>
+          <button class="btn btn-light" id="again-btn" type="button">Pesan jam lain</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="jadwal" data-cam="hall" aria-labelledby="jadwal-title">
+      <span class="kicker">Jadwal hari ini</span>
+      <h2 id="jadwal-title">Siapa main jam berapa</h2>
+      <p class="lead">Papan ini diperbarui otomatis setiap 20 detik. Nama pemesan hanya ditampilkan sebagai inisial.</p>
+      <div class="board-wrap"><div class="board" id="board" role="table" aria-label="Jadwal hari ini"></div></div>
+      <div class="board-meta">
+        <span id="board-date"></span>
+        <span><i style="background:var(--turf)"></i>Lunas<i style="background:var(--orange)"></i>Menunggu pembayaran</span>
+      </div>
+    </section>
+
+    <footer>
+      <div class="cols">
+        <div><h4>Lokasi</h4><p>Jl. Kemang Raya, Kemang, Jakarta Selatan</p></div>
+        <div><h4>Jam buka</h4><p>Setiap hari, 07.00–24.00</p></div>
+        <div><h4>Kontak</h4><p><a href="mailto:halo@lapangin.example">halo@lapangin.example</a></p></div>
+      </div>
+      <p class="demo">Lapangin adalah proyek portofolio. Pemesanan tersimpan di database sungguhan, tetapi pembayaran QRIS hanya simulasi dan tidak ada uang yang ditagih.</p>
+    </footer>
+  </main>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createClient } from '@supabase/supabase-js';
+
+/* ---------------- backend ---------------- */
+// publishable key: safe in the browser; every write goes through the lap_* functions, which check their own input
+const db = createClient('https://zqtxdkyeyievjmnfgyyq.supabase.co', 'sb_publishable_oL9zDvPD9KfkUJ0BOAoDrQ_2YOTxE85');
+const ERR = {
+  SLOT_TAKEN: 'Jam ini baru saja dipesan orang lain. Silakan pilih jam lain.',
+  PAST_SLOT: 'Jam tersebut sudah lewat. Silakan pilih jam berikutnya.',
+  OUTSIDE_HOURS: 'Durasi melewati jam tutup pukul 24.00.',
+  BAD_DAY: 'Pemesanan hanya bisa untuk hari ini sampai 13 hari ke depan.',
+  BAD_NAME: 'Mohon isi nama Anda (minimal 2 huruf).',
+  BAD_PHONE: 'Nomor WhatsApp belum sesuai. Contoh: 0812 3456 7890.',
+  TOO_MANY_HOLDS: 'Nomor ini masih punya dua pembayaran yang belum selesai. Selesaikan atau batalkan dulu.',
+  HOLD_EXPIRED: 'Waktu pembayaran habis dan slot sudah dilepas. Silakan pesan ulang.',
+  NOT_FOUND: 'Booking tidak ditemukan.',
+};
+const errText = e => ERR[e?.message] || ERR[e?.error] || 'Koneksi bermasalah. Silakan coba lagi.';
+const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+const pad2 = n => String(n).padStart(2, '0');
+
+// the venue runs on Jakarta time, whatever the visitor's clock says
+function jakartaNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: +p.hour };
+}
+const addDays = (ymd, n) => { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayLabel = (ymd, opts) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { timeZone: 'UTC', ...opts });
+
+/* ---------------- state ---------------- */
+const $ = id => document.getElementById(id);
+const S = { courts: [], busy: new Map(), day: jakartaNow().day, court: 1, start: null, hours: 1, booking: null, hover: null };
+const priceAt = (c, h) => h >= 17 ? c.price_night : c.price_day;
+const court = id => S.courts.find(c => c.id === id);
+
+async function loadCourts() {
+  const { data, error } = await db.rpc('lap_courts');
+  if (error) throw error;
+  S.courts = data;
+}
+async function loadBusy() {
+  const today = jakartaNow().day;
+  const { data, error } = await db.rpc('lap_availability', { p_from: today, p_days: 14 });
+  if (error) throw error;
+  S.busy = new Map();
+  for (const b of data) {
+    const k = b.day + '|' + b.court_id;
+    if (!S.busy.has(k)) S.busy.set(k, []);
+    S.busy.get(k).push(b);
+  }
+}
+const slotsOf = (day, cid) => S.busy.get(day + '|' + cid) || [];
+const isBusy = (day, cid, h) => slotsOf(day, cid).some(b => h >= b.start_hour && h < b.start_hour + b.hours);
+function isPast(day, h) { const n = jakartaNow(); return day < n.day || (day === n.day && h <= n.hour); }
+const free = (day, cid, h) => !isBusy(day, cid, h) && !isPast(day, h);
+function fits(start, hours) {
+  const c = court(S.court);
+  if (start + hours > c.close_hour) return false;
+  for (let h = start; h < start + hours; h++) if (!free(S.day, S.court, h)) return false;
+  return true;
+}
+
+/* ---------------- render ---------------- */
+function renderCourts() {
+  $('court-list').innerHTML = S.courts.map(c => `
+    <button class="court" type="button" data-court="${c.id}">
+      <span class="num">0${c.id}</span>
+      <span><h3>${c.name}</h3><p>${c.surface}</p></span>
+      <span class="price"><span><b>${rupiah(c.price_day)}</b>siang / jam</span><span><b>${rupiah(c.price_night)}</b>malam / jam</span></span>
+    </button>`).join('');
+  $('court-list').querySelectorAll('.court').forEach(el => {
+    const id = +el.dataset.court;
+    el.addEventListener('pointerenter', () => { S.hover = id; });
+    el.addEventListener('pointerleave', () => { S.hover = null; });
+    el.addEventListener('focus', () => { S.hover = id; });
+    el.addEventListener('blur', () => { S.hover = null; });
+    el.addEventListener('click', () => { selectCourt(id); $('booking').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  });
+}
+function renderDays() {
+  const today = jakartaNow().day;
+  $('days').innerHTML = Array.from({ length: 14 }, (_, i) => {
+    const d = addDays(today, i);
+    const top = i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : dayLabel(d, { weekday: 'short' });
+    return `<button class="day" type="button" data-day="${d}" aria-pressed="${d === S.day}"><small>${top}</small><b>${dayLabel(d, { day: 'numeric' })}</b><small>${dayLabel(d, { month: 'short' })}</small></button>`;
+  }).join('');
+  $('days').querySelectorAll('.day').forEach(el => el.addEventListener('click', () => { S.day = el.dataset.day; S.start = null; renderDays(); renderHours(); }));
+}
+function renderTabs() {
+  $('tabs').innerHTML = S.courts.map(c => `<button class="tab" type="button" data-court="${c.id}" aria-pressed="${c.id === S.court}">${c.name}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(el => el.addEventListener('click', () => selectCourt(+el.dataset.court)));
+  document.querySelectorAll('.court').forEach(el => el.classList.toggle('on', +el.dataset.court === S.court));
+}
+function selectCourt(id) { S.court = id; S.start = null; renderTabs(); renderHours(); }
+function renderHours() {
+  const c = court(S.court);
+  let html = '';
+  for (let h = c.open_hour; h < c.close_hour; h++) {
+    const past = isPast(S.day, h), busy = isBusy(S.day, S.court, h);
+    const sel = S.start !== null && h >= S.start && h < S.start + S.hours;
+    const cls = past ? 'past' : busy ? 'busy' : sel ? 'sel' : '';
+    const label = `${pad2(h)}.00${busy ? ', sudah dipesan' : past ? ', sudah lewat' : ''}`;
+    html += `<button class="hour ${cls}" type="button" data-h="${h}" ${past || busy ? 'aria-disabled="true"' : ''} aria-pressed="${sel}" aria-label="${label}">${pad2(h)}.00<small>${rupiah(priceAt(c, h) / 1000 | 0).replace('Rp', '')}rb</small></button>`;
+  }
+  $('hours').innerHTML = html;
+  $('hours').querySelectorAll('.hour').forEach(el => el.addEventListener('click', () => {
+    const h = +el.dataset.h;
+    if (!free(S.day, S.court, h)) return;
+    S.start = h;
+    while (S.hours > 1 && !fits(h, S.hours)) S.hours--;
+    renderHours();
+  }));
+  renderDur(); renderSummary();
+}
+function renderDur() {
+  $('dur').innerHTML = '<span>Durasi</span>' + [1, 2, 3].map(n =>
+    `<button type="button" data-n="${n}" aria-pressed="${n === S.hours}" ${S.start !== null && !fits(S.start, n) ? 'disabled' : ''}>${n} jam</button>`).join('');
+  $('dur').querySelectorAll('button').forEach(el => el.addEventListener('click', () => { S.hours = +el.dataset.n; renderHours(); }));
+}
+function total() { const c = court(S.court); let t = 0; for (let h = S.start; h < S.start + S.hours; h++) t += priceAt(c, h); return t; }
+function renderSummary() {
+  const ok = S.start !== null && fits(S.start, S.hours);
+  $('submit').disabled = !ok;
+  if (!ok) { $('sum-text').textContent = 'Pilih jam mulai terlebih dahulu.'; $('sum-price').textContent = 'Rp0'; return; }
+  const c = court(S.court);
+  $('sum-text').textContent = `${c.name} · ${dayLabel(S.day, { weekday: 'long', day: 'numeric', month: 'long' })} · ${pad2(S.start)}.00–${pad2(S.start + S.hours)}.00`;
+  $('sum-price').textContent = rupiah(total());
+}
+function renderBoard() {
+  const n = jakartaNow(), c0 = S.courts[0];
+  let html = '<div class="bh bc" role="columnheader">Lapangan</div>';
+  for (let h = c0.open_hour; h < c0.close_hour; h++) html += `<div class="bh" role="columnheader">${pad2(h)}</div>`;
+  for (const c of S.courts) {
+    html += `<div class="bc" role="rowheader">${c.name}</div>`;
+    for (let h = c.open_hour; h < c.close_hour; h++) {
+      const b = slotsOf(n.day, c.id).find(x => h >= x.start_hour && h < x.start_hour + x.hours);
+      const cls = b ? b.status : (h < n.hour ? 'past' : '');
+      html += `<div class="slot ${cls}" role="cell" ${b ? `data-i="${b.initial}" aria-label="${pad2(h)}.00 ${b.status === 'paid' ? 'lunas' : 'menunggu pembayaran'}"` : ''}></div>`;
+    }
+  }
+  $('board').innerHTML = html;
+  $('board-date').textContent = dayLabel(n.day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ---------------- booking flow ---------------- */
+const PHONE = /^(\+62|62|0)8[0-9]{7,12}$/;
+function checkField(id, ok, msg) { $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); $('e-' + id.slice(2)).textContent = ok ? '' : msg; return ok; }
+$('f-name').addEventListener('blur', e => e.target.value && checkField('f-name', e.target.value.trim().length >= 2, ERR.BAD_NAME));
+$('f-phone').addEventListener('blur', e => e.target.value && checkField('f-phone', PHONE.test(e.target.value.replace(/[\s-]/g, '')), ERR.BAD_PHONE));
+function showAlert(id, msg) { $(id).textContent = msg; $(id).hidden = !msg; }
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  showAlert('book-alert', '');
+  const name = $('f-name').value.trim(), phone = $('f-phone').value.replace(/[\s-]/g, '');
+  const ok = [checkField('f-name', name.length >= 2, ERR.BAD_NAME), checkField('f-phone', PHONE.test(phone), ERR.BAD_PHONE)].every(Boolean);
+  if (!ok) { (name.length >= 2 ? $('f-phone') : $('f-name')).focus(); return; }
+  $('submit').disabled = true; $('submit').textContent = 'Menahan slot…';
+  const { data, error } = await db.rpc('lap_hold', { p_court: S.court, p_day: S.day, p_start: S.start, p_hours: S.hours, p_name: name, p_phone: phone });
+  $('submit').textContent = 'Tahan slot & bayar';
+  if (error) {
+    showAlert('book-alert', errText(error));
+    if (error.message === 'SLOT_TAKEN' || error.message === 'PAST_SLOT') { S.start = null; await loadBusy(); renderHours(); renderBoard(); }
+    else renderSummary();
+    return;
+  }
+  localStorage.setItem('lapangin:last', data.id);
+  history.replaceState(null, '', '?b=' + data.id + '#booking');
+  await openBooking(data.id);
+  loadBusy().then(() => { renderHours(); renderBoard(); });
+});
+
+let timerId = 0;
+async function openBooking(id) {
+  const { data, error } = await db.rpc('lap_status', { p_id: id });
+  if (error) { localStorage.removeItem('lapangin:last'); history.replaceState(null, '', location.pathname); return false; }
+  S.booking = { id, ...data };
+  const rows = `<dt>Lapangan</dt><dd>${data.court}</dd><dt>Tanggal</dt><dd>${dayLabel(data.day, { weekday: 'long', day: 'numeric', month: 'long' })}</dd>
+    <dt>Jam</dt><dd>${pad2(data.start_hour)}.00–${pad2(data.start_hour + data.hours)}.00</dd><dt>Atas nama</dt><dd>${escapeHtml(data.name)}</dd><dt>Total</dt><dd>${rupiah(data.total)}</dd>`;
+  clearInterval(timerId);
+  $('book-form').hidden = data.status === 'hold' || data.status === 'paid';
+  $('pay').hidden = data.status !== 'hold';
+  $('ticket').hidden = data.status !== 'paid';
+  if (data.status === 'hold') {
+    $('pay-dl').innerHTML = `<dt>Kode</dt><dd>${data.code}</dd>` + rows;
+    drawQr(data.code);
+    showAlert('pay-alert', '');
+    const until = new Date(data.hold_until).getTime();
+    const tick = () => {
+      const s = Math.max(0, Math.round((until - Date.now()) / 1000));
+      $('timer').textContent = `${pad2(s / 60 | 0)}:${pad2(s % 60)}`;
+      if (!s) { clearInterval(timerId); showAlert('pay-alert', ERR.HOLD_EXPIRED); $('paid-btn').disabled = true; }
+    };
+    $('paid-btn').disabled = false; tick(); timerId = setInterval(tick, 1000);
+  } else if (data.status === 'paid') {
+    $('t-code').textContent = data.code;
+    $('t-dl').innerHTML = rows;
+  } else {
+    showAlert('book-alert', data.status === 'expired' ? ERR.HOLD_EXPIRED : 'Booking ini sudah dibatalkan.');
+    resetFlow(false);
+  }
+  return true;
+}
+const escapeHtml = s => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+$('paid-btn').addEventListener('click', async () => {
+  const b = $('paid-btn'); b.disabled = true; b.textContent = 'Memeriksa pembayaran…';
+  const { data, error } = await db.functions.invoke('lap-pay', { body: { id: S.booking.id } });
+  b.textContent = 'Saya sudah bayar';
+  if (error) {
+    let msg = ERR.NOT_FOUND;
+    try { msg = errText(await error.context.json()); } catch { msg = errText(error); }
+    showAlert('pay-alert', msg); b.disabled = false; return;
+  }
+  if (data?.status === 'paid') { await openBooking(S.booking.id); loadBusy().then(renderBoard); }
+});
+$('cancel-btn').addEventListener('click', async () => {
+  await db.rpc('lap_cancel', { p_id: S.booking.id });
+  resetFlow(true);
+  await loadBusy(); renderHours(); renderBoard();
+});
+$('again-btn').addEventListener('click', () => resetFlow(true));
+function resetFlow(clearAlert) {
+  clearInterval(timerId);
+  localStorage.removeItem('lapangin:last');
+  history.replaceState(null, '', location.pathname + '#booking');
+  S.booking = null; S.start = null;
+  $('pay').hidden = true; $('ticket').hidden = true; $('book-form').hidden = false;
+  if (clearAlert) showAlert('book-alert', '');
+  renderHours();
+}
+
+// a QR-like picture seeded by the booking code; it is decoration, not a payable code
+function drawQr(code) {
+  const N = 29, g = $('qr').getContext('2d');
+  let seed = [...code].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.fillStyle = '#101512';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (rnd() < 0.5) g.fillRect(x, y, 1, 1);
+  for (const [fx, fy] of [[0, 0], [N - 7, 0], [0, N - 7]]) {
+    g.fillStyle = '#fff'; g.fillRect(fx - 1, fy - 1, 9, 9);
+    g.fillStyle = '#101512'; g.fillRect(fx, fy, 7, 7);
+    g.fillStyle = '#fff'; g.fillRect(fx + 1, fy + 1, 5, 5);
+    g.fillStyle = '#101512'; g.fillRect(fx + 2, fy + 2, 3, 3);
+  }
+}
+
+/* ---------------- start ---------------- */
+async function boot() {
+  try {
+    await loadCourts();
+    renderCourts(); renderDays(); renderTabs(); renderHours();
+    await loadBusy(); renderHours(); renderBoard();
+    const id = new URLSearchParams(location.search).get('b') || localStorage.getItem('lapangin:last');
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) await openBooking(id);
+  } catch (e) {
+    showAlert('book-alert', 'Data lapangan gagal dimuat. Periksa koneksi Anda lalu muat ulang halaman.');
+    console.error(e);
+  }
+  setInterval(async () => { if (document.hidden) return; try { await loadBusy(); renderBoard(); if (!$('book-form').hidden) renderHours(); } catch {} }, 20000);
+}
+boot();
+
+/* ---------------- reveal on scroll ---------------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('section:not(.hero) > *').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+
+/* ============================================================
+   3D: an indoor sports hall with one futsal and two badminton courts
+   ============================================================ */
+const canvas = $('scene');
+const mobile = matchMedia('(max-width: 960px)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+let pr = Math.min(devicePixelRatio, mobile ? 1.25 : 1.25);
+renderer.setPixelRatio(pr);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // nothing in the hall moves: shadows are drawn once
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2b2f2c);
+scene.fog = new THREE.Fog(0x2b2f2c, 60, 130);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 300);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = aniso;
+  return t;
+}
+// seeded random so the textures look the same on every visit
+let rs = 12345; const rnd = () => ((rs = (rs * 1664525 + 1013904223) >>> 0) / 4294967296);
+function speckle(g, w, h, n, colors, size) { for (let i = 0; i < n; i++) { g.fillStyle = colors[i % colors.length]; g.fillRect(rnd() * w, rnd() * h, size, size); } }
+
+// --- futsal turf: 44 x 24 m including run-off, painted lines ---
+const FW = 44, FD = 24, PX = 46; // pixels per metre
+const turfTex = canvasTex(FW * PX, FD * PX, (g, w, h) => {
+  const m = PX;
+  for (let i = 0; i < 11; i++) { g.fillStyle = i % 2 ? '#2f7a3d' : '#2a7037'; g.fillRect(i * w / 11, 0, w / 11 + 1, h); }
+  speckle(g, w, h, 90000, ['rgba(20,60,25,.35)', 'rgba(120,190,110,.22)', 'rgba(10,40,15,.25)'], 2);
+  g.strokeStyle = '#f4f6f1'; g.lineWidth = 0.08 * m; g.fillStyle = '#f4f6f1';
+  const x0 = 2 * m, y0 = 2 * m, L = 40 * m, W = 20 * m;
+  g.strokeRect(x0, y0, L, W);
+  g.beginPath(); g.moveTo(x0 + L / 2, y0); g.lineTo(x0 + L / 2, y0 + W); g.stroke();
+  g.beginPath(); g.arc(x0 + L / 2, y0 + W / 2, 3 * m, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(x0 + L / 2, y0 + W / 2, 0.12 * m, 0, Math.PI * 2); g.fill();
+  for (const side of [0, 1]) { // penalty areas: quarter circles of 6 m joined by a 3.16 m line
+    const gx = side ? x0 + L : x0, dir = side ? -1 : 1, cy = y0 + W / 2;
+    g.beginPath();
+    g.arc(gx, cy - 1.58 * m, 6 * m, side ? Math.PI : -Math.PI / 2, side ? Math.PI * 1.5 : 0);
+    g.stroke();
+    g.beginPath(); g.arc(gx, cy + 1.58 * m, 6 * m, side ? Math.PI / 2 : 0, side ? Math.PI : Math.PI / 2); g.stroke();
+    g.beginPath(); g.moveTo(gx + dir * 6 * m, cy - 1.58 * m); g.lineTo(gx + dir * 6 * m, cy + 1.58 * m); g.stroke();
+    g.beginPath(); g.arc(gx + dir * 6 * m, cy, 0.1 * m, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(gx + dir * 10 * m, cy, 0.1 * m, 0, Math.PI * 2); g.fill();
+  }
+});
+const turfBump = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); speckle(g, w, h, 40000, ['#5a5a5a', '#a8a8a8'], 1); }, false);
+turfBump.wrapS = turfBump.wrapT = THREE.RepeatWrapping; turfBump.repeat.set(22, 12);
+
+// --- badminton vinyl: 15 x 8 m area around a 13.4 x 6.1 m court ---
+const BW = 15, BD = 8, BPX = 64;
+const vinylTex = canvasTex(BW * BPX, BD * BPX, (g, w, h) => {
+  const m = BPX;
+  g.fillStyle = '#1e6b58'; g.fillRect(0, 0, w, h);
+  speckle(g, w, h, 30000, ['rgba(0,0,0,.08)', 'rgba(255,255,255,.05)'], 2);
+  g.strokeStyle = '#f2f4ef'; g.lineWidth = 0.04 * m;
+  const x0 = 0.8 * m, y0 = 0.95 * m, L = 13.4 * m, W = 6.1 * m;
+  const line = (ax, ay, bx, by) => { g.beginPath(); g.moveTo(x0 + ax * m, y0 + ay * m); g.lineTo(x0 + bx * m, y0 + by * m); g.stroke(); };
+  g.strokeRect(x0, y0, L, W);
+  line(0, 0.46, 13.4, 0.46); line(0, 5.64, 13.4, 5.64);           // singles side lines
+  line(6.7 - 1.98, 0, 6.7 - 1.98, 6.1); line(6.7 + 1.98, 0, 6.7 + 1.98, 6.1); // short service lines
+  line(0.76, 0, 0.76, 6.1); line(12.64, 0, 12.64, 6.1);           // long service lines (doubles)
+  line(0, 3.05, 6.7 - 1.98, 3.05); line(6.7 + 1.98, 3.05, 13.4, 3.05); // centre lines
+});
+
+const netTex = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(245,245,240,.95)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h); });
+netTex.wrapS = netTex.wrapT = THREE.RepeatWrapping;
+
+const M = {
+  floor: new THREE.MeshStandardMaterial({ color: 0x8e8c86, roughness: 0.8, metalness: 0 }),
+  turf: new THREE.MeshStandardMaterial({ map: turfTex, bumpMap: turfBump, bumpScale: 0.6, roughness: 0.92 }),
+  vinyl: new THREE.MeshStandardMaterial({ map: vinylTex, roughness: 0.45 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.9 }),
+  wallLow: new THREE.MeshStandardMaterial({ color: 0x1f7a3a, roughness: 0.7 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x3a403c, roughness: 0.45, metalness: 0.7 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xf3f3ef, roughness: 0.35, metalness: 0.2 }),
+  net: new THREE.MeshStandardMaterial({ map: netTex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9 }),
+  lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 2.2 }),
+  ceiling: new THREE.MeshStandardMaterial({ color: 0x3b3f3b, roughness: 1 }),
+  bench: new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.55 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x9a6b43, roughness: 0.7 }),
+};
+
+function box(w, h, d, mat, x, y, z, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+function cyl(r, h, mat, x, y, z, rot = null, parent = scene) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), mat);
+  m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+// layout (metres): futsal centred at x=0; the two badminton courts sit east of it
+const COURTS = {
+  1: { x: 0, z: 0, w: 40, d: 20 },
+  2: { x: 32.5, z: -5, w: 13.4, d: 6.1 },
+  3: { x: 32.5, z: 5, w: 13.4, d: 6.1 },
+};
+const HALL = { x0: -25, x1: 42, z0: -15, z1: 15, h: 11 };
+
+// floor and court surfaces
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL.x1 - HALL.x0, HALL.z1 - HALL.z0), M.floor);
+floor.rotation.x = -Math.PI / 2; floor.position.set((HALL.x0 + HALL.x1) / 2, 0, 0); floor.receiveShadow = true; scene.add(floor);
+const turf = new THREE.Mesh(new THREE.PlaneGeometry(FW, FD), M.turf);
+turf.rotation.x = -Math.PI / 2; turf.position.set(0, 0.012, 0); turf.receiveShadow = true; scene.add(turf);
+for (const id of [2, 3]) {
+  const c = COURTS[id];
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD), M.vinyl);
+  v.rotation.x = -Math.PI / 2; v.position.set(c.x, 0.014, c.z); v.receiveShadow = true; scene.add(v);
+}
+
+// futsal goals: 3 x 2 m, 1 m deep, with a net
+function goal(side) {
+  const g = new THREE.Group(); g.position.set(side * 20, 0, 0); g.rotation.y = side > 0 ? Math.PI : 0; scene.add(g);
+  const r = 0.04;
+  cyl(r, 2, M.white, 0, 1, -1.5, null, g); cyl(r, 2, M.white, 0, 1, 1.5, null, g);
+  cyl(r, 3.08, M.white, 0, 2, 0, [Math.PI / 2, 0, 0], g);
+  cyl(r * 0.7, 1, M.white, -0.5, 0.02, -1.5, [0, 0, Math.PI / 2], g); cyl(r * 0.7, 1, M.white, -0.5, 0.02, 1.5, [0, 0, Math.PI / 2], g);
+  cyl(r * 0.7, 3, M.white, -1, 0.02, 0, [Math.PI / 2, 0, 0], g);
+  const nets = [[3, 2, -1, 1, 0, 0, Math.PI / 2], [1, 2, -0.5, 1, -1.5, 0, 0], [1, 2, -0.5, 1, 1.5, 0, 0], [1, 3, -0.5, 2, 0, Math.PI / 2, Math.PI / 2]];
+  for (const [w, h, x, y, z, rx, ry] of nets) {
+    const t = netTex.clone(); t.needsUpdate = true; t.repeat.set(w * 9, h * 9);
+    const mat = M.net.clone(); mat.map = t;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    p.position.set(x, y, z); p.rotation.set(rx, ry, 0); p.castShadow = true; g.add(p);
+  }
+}
+goal(-1); goal(1);
+
+// badminton nets: posts 1.55 m, net 0.76 m deep with its top at 1.524 m
+for (const id of [2, 3]) {
+  const c = COURTS[id];
+  cyl(0.03, 1.55, M.steel, c.x, 0.775, c.z - 3.1); cyl(0.03, 1.55, M.steel, c.x, 0.775, c.z + 3.1);
+  const t = netTex.clone(); t.needsUpdate = true; t.repeat.set(6.1 * 12, 0.76 * 12);
+  const mat = M.net.clone(); mat.map = t;
+  const n = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 0.76), mat);
+  n.rotation.y = Math.PI / 2; n.position.set(c.x, 1.524 - 0.38, c.z); n.castShadow = true; scene.add(n);
+  box(0.02, 0.05, 6.1, M.white, c.x, 1.51, c.z, scene, false);
+}
+
+// a futsal ball on the centre spot and a shuttlecock on court 2
+const ballTex = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#ff6a1a' : '#1d2420'; g.beginPath(); g.arc((i * 0.37 % 1) * w, (i * 0.61 % 1) * h, 13, 0, Math.PI * 2); g.fill(); }
+});
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 16), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.5 }));
+ball.position.set(1.2, 0.2, 0.8); ball.castShadow = true; scene.add(ball);
+const shuttle = new THREE.Group();
+const cork = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), M.white); shuttle.add(cork);
+const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.07, 16, 1, true), M.white); skirt.position.y = 0.045; skirt.rotation.x = Math.PI; shuttle.add(skirt);
+shuttle.position.set(30.5, 0.035, -4.4); shuttle.rotation.z = Math.PI / 2.2; scene.add(shuttle);
+
+// walls: dark green band low, warm white above; the south side stays open toward the camera
+const WH = HALL.h;
+box(HALL.x1 - HALL.x0, WH, 0.3, M.wall, (HALL.x0 + HALL.x1) / 2, WH / 2, HALL.z0, scene, false);
+box(0.3, WH, HALL.z1 - HALL.z0, M.wall, HALL.x0, WH / 2, 0, scene, false);
+box(0.3, WH, HALL.z1 - HALL.z0, M.wall, HALL.x1, WH / 2, 0, scene, false);
+box(HALL.x1 - HALL.x0, 2.4, 0.32, M.wallLow, (HALL.x0 + HALL.x1) / 2, 1.2, HALL.z0 + 0.01, scene, false);
+box(0.32, 2.4, HALL.z1 - HALL.z0, M.wallLow, HALL.x0 + 0.01, 1.2, 0, scene, false);
+box(0.32, 2.4, HALL.z1 - HALL.z0, M.wallLow, HALL.x1 - 0.01, 1.2, 0, scene, false);
+// painted name on the back wall
+const muralTex = canvasTex(2048, 360, (g, w, h) => {
+  g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ff6a1a'; g.font = '800 250px "Barlow Condensed", "Arial Narrow", sans-serif'; g.textBaseline = 'middle';
+  g.fillText('LAPANGIN', 60, h * 0.5);
+  g.fillStyle = '#1f7a3a'; g.font = '700 92px "Barlow Condensed", "Arial Narrow", sans-serif';
+  g.fillText('FUTSAL · BADMINTON', 1120, h * 0.52);
+});
+const mural = new THREE.Mesh(new THREE.PlaneGeometry(26, 26 * 360 / 2048), new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.8 }));
+mural.position.set(2, 6, HALL.z0 + 0.76); scene.add(mural);
+box(26.4, 26 * 360 / 2048 + 0.4, 0.1, M.steel, 2, 6, HALL.z0 + 0.66, scene, false);
+document.fonts?.ready.then(() => { // redraw once the display font has loaded
+  const t = canvasTex(2048, 360, (g, w, h) => {
+    g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ff6a1a'; g.font = '800 250px "Barlow Condensed"'; g.textBaseline = 'middle'; g.fillText('LAPANGIN', 60, h * 0.5);
+    g.fillStyle = '#1f7a3a'; g.font = '700 92px "Barlow Condensed"'; g.fillText('FUTSAL · BADMINTON', 1120, h * 0.52);
+  });
+  mural.material.map = t; mural.material.needsUpdate = true;
+});
+
+// columns and roof trusses with lamp panels
+const lamps = [];
+for (let x = HALL.x0 + 1; x <= HALL.x1 - 1; x += 8.3) {
+  box(0.5, WH, 0.5, M.steel, x, WH / 2, HALL.z0 + 0.4);
+  box(0.35, 0.7, HALL.z1 - HALL.z0, M.steel, x, WH - 0.35, 0, scene, false);
+  for (let z = -10; z <= 10; z += 5) lamps.push([x, WH - 0.8, z]);
+}
+{ const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.08, 0.6), M.lamp, lamps.length);
+  lamps.forEach(([x, y, z], i) => im.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, y, z))); scene.add(im); }
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HALL.x1 - HALL.x0, HALL.z1 - HALL.z0), M.ceiling);
+ceil.rotation.x = Math.PI / 2; ceil.position.set((HALL.x0 + HALL.x1) / 2, WH, 0); scene.add(ceil);
+
+// benches along the back wall, between the courts
+for (const x of [-14, -6, 6, 14]) { box(3, 0.08, 0.5, M.bench, x, 0.45, HALL.z0 + 1.2); box(0.08, 0.45, 0.4, M.steel, x - 1.3, 0.22, HALL.z0 + 1.2); box(0.08, 0.45, 0.4, M.steel, x + 1.3, 0.22, HALL.z0 + 1.2); }
+for (const z of [-11, 11]) { box(0.5, 0.08, 3, M.bench, 25.5, 0.45, z); }
+// separation net between futsal and badminton
+const sep = netTex.clone(); sep.needsUpdate = true; sep.repeat.set(30 * 5, 6 * 5);
+const sepMat = M.net.clone(); sepMat.map = sep; 
+const sepNet = new THREE.Mesh(new THREE.PlaneGeometry(30, 6), sepMat); sepNet.rotation.y = Math.PI / 2; sepNet.position.set(23.5, 3, 0); scene.add(sepNet);
+cyl(0.05, 6, M.steel, 23.5, 3, -14.8); cyl(0.05, 6, M.steel, 23.5, 3, 14.8);
+
+// lighting: soft hall light from the roof plus one key light for readable shadows
+scene.add(new THREE.HemisphereLight(0xfff8ee, 0x4d4a44, 0.65));
+const key = new THREE.DirectionalLight(0xfff3e2, 2.6);
+key.position.set(-10, 30, 18); key.target.position.set(8, 0, 0); scene.add(key, key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+Object.assign(key.shadow.camera, { left: -36, right: 36, top: 22, bottom: -22, near: 5, far: 80 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 3;
+
+// orange frame that marks the court in focus
+const frame = new THREE.Group(); scene.add(frame);
+const frameMat = new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.9, depthWrite: false });
+const frameBars = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), frameMat); m.rotation.x = -Math.PI / 2; frame.add(m); return m; });
+function setFrame(id) {
+  const c = COURTS[id], t = 0.22, m = id === 1 ? 1.2 : 0.7, w = c.w + m * 2, d = c.d + m * 2;
+  frame.position.set(c.x, 0.03, c.z);
+  frameBars[0].scale.set(w, t, 1); frameBars[0].position.set(0, 0, -d / 2);
+  frameBars[1].scale.set(w, t, 1); frameBars[1].position.set(0, 0, d / 2);
+  frameBars[2].scale.set(t, d, 1); frameBars[2].position.set(-w / 2, 0, 0);
+  frameBars[3].scale.set(t, d, 1); frameBars[3].position.set(w / 2, 0, 0);
+}
+
+// camera shots
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SHOTS = {
+  hero: { p: V(30, 8.6, 32), t: V(4, 0.5, -2), label: 'GOR Lapangin' },
+  hall: { p: V(44, 9.6, 20), t: V(10, 0, -2), label: 'Denah GOR' },
+  1: { p: V(-4, 8.5, 24), t: V(0, 0, -1), label: 'Futsal Arena' },
+  2: { p: V(24, 7, 6), t: V(32.5, 0, -5), label: 'Badminton 1' },
+  3: { p: V(25, 6, 15), t: V(32.5, 0, 5), label: 'Badminton 2' },
+};
+const sections = [...document.querySelectorAll('section[data-cam]')];
+function currentShot() {
+  if (S.hover) return S.hover;
+  const mid = (mobile ? innerHeight * 0.6 : innerHeight / 2);
+  let cam = 'hero';
+  for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top < mid) cam = s.dataset.cam; }
+  return cam === 'court' ? S.court : cam;
+}
+
+// drag to orbit, with inertia; the shot pulls it back slowly
+const yaw = { v: 0, t: 0 }, pitch = { v: 0, t: 0 };
+let drag = null, vel = 0;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: yaw.t, pitch: pitch.t, lx: e.clientX }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw.t = drag.yaw + (e.clientX - drag.x) * 0.005; vel = (e.clientX - drag.lx) * 0.005; drag.lx = e.clientX;
+  pitch.t = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * 0.003, -0.25, 0.35);
+});
+const endDrag = () => { drag = null; };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+canvas.style.touchAction = 'pan-y';
+
+let lastW = 0, lastH = 0, lastPr = 0;
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h || (w === lastW && h === lastH && pr === lastPr)) return; // phones fire resize while the address bar slides
+  lastW = w; lastH = h; lastPr = pr;
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w / h < 1 ? 52 : 40; camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true;
+}
+new ResizeObserver(resize).observe(canvas); resize();
+
+const camPos = SHOTS.hero.p.clone(), camTgt = SHOTS.hero.t.clone();
+const clock = new THREE.Clock();
+let shotKey = 'hero', fpsT = performance.now() + 5000, fpsN = 0;
+renderer.compileAsync(scene, camera).catch(() => {});
+function frame3d() {
+  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+  const key3 = currentShot();
+  if (key3 !== shotKey) { shotKey = key3; $('stage-label').textContent = SHOTS[key3].label; }
+  const shot = SHOTS[key3];
+  const courtId = typeof key3 === 'number' ? key3 : (S.hover || null);
+  frame.visible = !!courtId; if (courtId) setFrame(courtId);
+  frameMat.opacity = 0.65 + Math.sin(t * 3) * (reduce ? 0 : 0.25);
+
+  if (!drag) { yaw.t += vel; vel *= 0.92; yaw.t *= 0.985; pitch.t *= 0.985; }
+  yaw.v += (yaw.t - yaw.v) * 0.12; pitch.v += (pitch.t - pitch.v) * 0.12;
+  const off = shot.p.clone().sub(shot.t);
+  off.applyAxisAngle(V(0, 1, 0), -yaw.v + (reduce ? 0 : Math.sin(t * 0.15) * 0.05));
+  off.applyAxisAngle(V(0, 1, 0).cross(off).normalize(), pitch.v);
+  const goalP = shot.t.clone().add(off); goalP.y = Math.max(goalP.y, 1.5);
+  const k = reduce ? 1 : 1 - Math.exp(-dt * 2.6); // same glide speed at any frame rate
+  camPos.lerp(goalP, k); camTgt.lerp(shot.t, k);
+  camera.position.copy(camPos); camera.lookAt(camTgt);
+
+  renderer.render(scene, camera);
+  // lower the resolution step by step on devices that cannot hold ~55 fps
+  const now = performance.now();
+  if (now > fpsT) {
+    fpsN++;
+    if (now - fpsT > 1500) {
+      const ms = (now - fpsT) / fpsN; fpsT = now; fpsN = 0;
+      if (ms > 18 && pr > 0.6) { pr = Math.max(0.6, pr - 0.15); resize(); }
+    }
+  }
+  requestAnimationFrame(frame3d);
+}
+frame3d();
+requestAnimationFrame(() => canvas.classList.add('ready'));
+</script>
+</body>
+</html>
