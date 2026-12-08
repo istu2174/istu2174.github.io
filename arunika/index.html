@@ -434,10 +434,6 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Water } from 'three/addons/objects/Water.js';
@@ -447,11 +443,13 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 760px)').matches;
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+let pr = Math.min(devicePixelRatio, mobile ? 1.25 : 1.5);
+renderer.setPixelRatio(pr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.5;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // the scene is static: shadows are redrawn only when something changes
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 20000);
@@ -516,12 +514,13 @@ M.water = new THREE.MeshPhysicalMaterial({ color: 0x2a9bb3, roughness: 0.03, tra
 // sun matching the sky
 const sun = new THREE.DirectionalLight(0xffd2a8, 3.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(mobile ? 1024 : 4096, mobile ? 1024 : 4096);
+sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 });
 sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
 scene.add(sun, sun.target);
 
 const house = new THREE.Group(); scene.add(house);
+const settle = () => { renderer.shadowMap.needsUpdate = true; renderer.compileAsync(scene, camera).catch(() => {}); };
 function plane(w, h, d, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z); m.receiveShadow = true; house.add(m); return m;
@@ -562,7 +561,7 @@ loadModel('assets/villa/villa.json').then(({ scene: v }) => {
     o.material = M[o.material.name] || M.plaster;
     o.castShadow = o.material !== M.warm; o.receiveShadow = true;
   });
-  house.add(v);
+  house.add(v); settle();
 }).catch(e => console.error('villa', e));
 
 // glass and water stay live (transparent, reflective)
@@ -591,7 +590,7 @@ function height(x, z) {
   const beach = -7.0 + (x - (CLIFF - 3.5)) * 0.05 + n * 0.08;
   return THREE.MathUtils.lerp(beach, 0, drop) + (1 - drop) * drop * 4 * (Math.sin(z * 0.9) * 0.6 + Math.sin(z * 2.3) * 0.25);
 }
-const SEG = mobile ? 220 : 360, SIZE = 700;
+const SEG = mobile ? 160 : 240, SIZE = 700;
 const tg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); tg.rotateX(-Math.PI / 2); tg.translate(140, 0, 0);
 { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i))); tg.computeVertexNormals(); }
 const grassT = tex('sparse_grass_diff', 1, true), sandT = tex('coast_sand_01_diff', 1, true), rockT = tex('cliff_side_diff', 1, true);
@@ -618,15 +617,15 @@ const terrain = new THREE.Mesh(tg, terrainMat); terrain.receiveShadow = true; sc
 
 // ocean with real reflections
 const ocean = new Water(new THREE.PlaneGeometry(20000, 20000), {
-  textureWidth: mobile ? 256 : 512, textureHeight: mobile ? 256 : 512, waterNormals,
+  textureWidth: mobile ? 128 : 256, textureHeight: mobile ? 128 : 256, waterNormals,
   sunDirection: new THREE.Vector3(), sunColor: 0xffffff, waterColor: 0x062a38, distortionScale: 2.6, fog: true,
 });
 ocean.rotation.x = -Math.PI / 2; ocean.position.set(-10000 + CLIFF - 3, SEA, 0); scene.add(ocean);
 
 // grass blades on the lawn, swaying a little in the wind
 {
-  const N = mobile ? 20000 : 110000;
-  const blade = new THREE.PlaneGeometry(0.035, 0.26, 1, 3); blade.translate(0, 0.13, 0);
+  const N = mobile ? 12000 : 60000;
+  const blade = new THREE.PlaneGeometry(0.035, 0.26, 1, 2); blade.translate(0, 0.13, 0);
   { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.26; p.setX(i, p.getX(i) * (1 - y * 0.85)); } }
   const gm = new THREE.MeshStandardMaterial({ color: 0x5f7d34, roughness: 0.85, side: THREE.DoubleSide });
   const uTime = { value: 0 };
@@ -654,7 +653,8 @@ ocean.rotation.x = -Math.PI / 2; ocean.position.set(-10000 + CLIFF - 3, SEA, 0);
     const h = 0.5 + Math.random() * 0.9; s.set(1, h, 1);
     grass.setMatrixAt(k++, m4.compose(pos, q, s));
   }
-  grass.receiveShadow = true; scene.add(grass);
+  // layer 1: drawn by the main camera only, so the sea's reflection pass skips 60k blades it would never show
+  grass.receiveShadow = true; grass.layers.set(1); camera.layers.enable(1); scene.add(grass);
   scene.userData.grassTime = uTime;
 }
 
@@ -673,6 +673,7 @@ function place(id, height, spots, desktopOnly = false) {
       const g = new THREE.Group(); g.add(m.clone());
       g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(sc); scene.add(g);
     }
+    settle();
   }).catch(e => console.error(id, e));
 }
 place('coffee_table_round_01', 0.42, [[-2, 0.62, -0.6]]);
@@ -694,16 +695,6 @@ starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
 const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }));
 scene.add(stars);
 
-// post: ambient occlusion (desktop)
-let composer = null;
-if (!mobile) {
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
-  ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
-  composer.addPass(ao);
-  composer.addPass(new OutputPass());
-}
 
 // camera shots
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -800,7 +791,7 @@ camera.position.copy(camPos); camera.lookAt(camTgt);
 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  renderer.setSize(w, h, false); composer?.setSize(w, h);
+  renderer.setSize(w, h, false); renderer.shadowMap.needsUpdate = true;
   camera.aspect = w / h; camera.fov = w / h < 0.8 ? 52 : 38; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -828,8 +819,8 @@ function frame() {
   night += (nightTarget - night) * (reduce ? 1 : 0.04);
   // the sky follows the sun; the environment map is rebuilt only while it moves
   const elev = THREE.MathUtils.lerp(11, -5, night);
-  if (Math.abs(elev - sunElev) > 0.15) { sunElev = elev; setSun(sunElev, SUN_AZ); }
-  sun.position.copy(sunDir).multiplyScalar(80).add(camTgt); sun.target.position.copy(camTgt);
+  if (Math.abs(elev - sunElev) > 0.15) { sunElev = elev; setSun(sunElev, SUN_AZ); renderer.shadowMap.needsUpdate = true; }
+  sun.position.copy(sunDir).multiplyScalar(80); sun.target.position.set(0, 0, 0);
   sun.color.copy(duskSun).lerp(nightSun, night); sun.intensity = 3.2 * (1 - night * 0.92);
   Object.values(M).forEach(m => { if (m.lightMap) m.lightMapIntensity = LMI * (1 - night * 0.85); });
   lamps.forEach(l => l.intensity = l.userData.base * (1 + night * 4));
@@ -846,9 +837,16 @@ function frame() {
     scene.userData.grassTime.value = t;
   }
   placePins();
-  composer ? composer.render() : renderer.render(scene, camera);
+  renderer.render(scene, camera);
+  // drop the resolution a step at a time on devices that cannot hold ~45 fps
+  const now = performance.now(); fpsN++;
+  if (now - fpsT > 1500) {
+    const ms = (now - fpsT) / fpsN; fpsT = now; fpsN = 0;
+    if (ms > 22 && pr > 0.75) { pr = Math.max(0.75, pr - 0.25); renderer.setPixelRatio(pr); resize(); }
+  }
   requestAnimationFrame(frame);
 }
+let fpsT = performance.now() + 2000, fpsN = 0; // skip the first two seconds of loading
 frame();
 // show the scene once it draws, even if a model fails to load
 requestAnimationFrame(() => canvas.classList.add('ready'));
