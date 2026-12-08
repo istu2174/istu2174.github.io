@@ -339,11 +339,11 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
         <div>
           <div class="meta"><span class="tag live">Live demo</span>Booking · 3D</div>
           <h3>Lapangin</h3>
-          <p>Booking site for a futsal and badminton hall. Visitors pick a free hour, the slot is held for 10 minutes while they pay, and a booking code comes out at the end.</p>
+          <p>Booking site for a futsal and badminton hall, with the courts in 3D. Visitors pick a free hour, the slot is held for 10 minutes while they pay, and they get a booking code with a QR.</p>
           <ul>
             <li>Postgres refuses overlapping bookings with an exclusion constraint, so when five people grab the same hour at once, exactly one gets it</li>
-            <li>The QRIS payment is simulated by a Supabase Edge Function that marks the booking paid, the way a gateway webhook would</li>
-            <li>The 3D hall is built in Three.js, and the camera flies to the court you hover or pick in the booking form</li>
+            <li>The QRIS payment is simulated by a Supabase Edge Function that marks the booking paid, the way a gateway webhook would, and can send the code to the customer's WhatsApp through Fonnte</li>
+            <li>A PIN-protected front-desk page scans the ticket QR, says whether the booking is valid today, and checks the guest in once</li>
           </ul>
           <div class="stack"><span>Supabase</span><span>PostgreSQL</span><span>Edge Functions</span><span>Three.js</span></div>
           <div class="links">
@@ -916,10 +916,10 @@ const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
 "Every project was built from scratch, and eleven of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan sebelas di antaranya punya demo live yang bisa langsung dicoba.",
 "Booking · 3D": "Booking · 3D",
-"Booking site for a futsal and badminton hall. Visitors pick a free hour, the slot is held for 10 minutes while they pay, and a booking code comes out at the end.": "Situs booking untuk GOR futsal dan badminton. Pengunjung memilih jam yang kosong, slotnya ditahan 10 menit selama pembayaran, lalu kode booking terbit di akhir.",
+"Booking site for a futsal and badminton hall, with the courts in 3D. Visitors pick a free hour, the slot is held for 10 minutes while they pay, and they get a booking code with a QR.": "Situs booking untuk GOR futsal dan badminton, lengkap dengan lapangan 3D. Pengunjung memilih jam yang kosong, slotnya ditahan 10 menit selama pembayaran, lalu mendapat kode booking beserta QR.",
 "Postgres refuses overlapping bookings with an exclusion constraint, so when five people grab the same hour at once, exactly one gets it": "Postgres menolak booking yang bertabrakan lewat exclusion constraint, jadi kalau lima orang merebut jam yang sama bersamaan, hanya satu yang dapat",
-"The QRIS payment is simulated by a Supabase Edge Function that marks the booking paid, the way a gateway webhook would": "Pembayaran QRIS disimulasikan oleh Supabase Edge Function yang menandai booking lunas, seperti webhook dari payment gateway",
-"The 3D hall is built in Three.js, and the camera flies to the court you hover or pick in the booking form": "GOR 3D dibangun dengan Three.js, dan kamera terbang ke lapangan yang disorot atau dipilih di form booking",
+"The QRIS payment is simulated by a Supabase Edge Function that marks the booking paid, the way a gateway webhook would, and can send the code to the customer's WhatsApp through Fonnte": "Pembayaran QRIS disimulasikan oleh Supabase Edge Function yang menandai booking lunas, seperti webhook dari payment gateway, dan bisa mengirim kode ke WhatsApp pelanggan lewat Fonnte",
+"A PIN-protected front-desk page scans the ticket QR, says whether the booking is valid today, and checks the guest in once": "Halaman meja depan yang dilindungi PIN memindai QR tiket, menyatakan booking valid untuk hari ini atau tidak, dan mencatat kedatangan tamu satu kali",
 "Lapangin home page: a bold headline beside a 3D indoor hall with a futsal pitch": "Halaman depan Lapangin: judul besar di samping GOR 3D dengan lapangan futsal",
 "Property · 3D": "Properti · 3D",
 "Landing page for a property agency. Visitors walk around a villa in 3D before they book a site visit.": "Landing page untuk agency properti. Pengunjung bisa mengitari villa dalam 3D sebelum memesan survei lokasi.",
