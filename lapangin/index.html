@@ -166,7 +166,7 @@
   .board-meta i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin:0 6px 0 14px}
 
   footer{padding:48px var(--pad);background:var(--dark);color:#e8ece9}
-  footer .cols{display:grid;grid-template-columns:repeat(3, 1fr);gap:24px}
+  footer .cols{display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:24px}
   footer h4{font:800 20px var(--display);text-transform:uppercase;margin-bottom:8px;color:#fff}
   footer p,footer a{font-size:15px;color:#c3cbc5}
   footer .demo{margin-top:30px;padding-top:18px;border-top:1px solid #2f3833;font-size:13px;color:#98a29b}
@@ -337,6 +337,7 @@
         <div><h4>Lokasi</h4><p>Jl. Kemang Raya, Kemang, Jakarta Selatan</p></div>
         <div><h4>Jam buka</h4><p>Setiap hari, 07.00–24.00</p></div>
         <div><h4>Kontak</h4><p><a href="mailto:halo@lapangin.example">halo@lapangin.example</a></p></div>
+        <div><h4>Petugas</h4><p><a href="admin/">Masuk meja depan</a></p></div>
       </div>
       <p class="demo">Lapangin adalah proyek portofolio. Pemesanan tersimpan di database sungguhan, tetapi pembayaran QRIS hanya simulasi dan tidak ada uang yang ditagih.</p>
     </footer>
