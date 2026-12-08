@@ -88,8 +88,8 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
 
 /* angka */
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center}
-.num{display:block;font-size:clamp(7rem,21vw,17rem);font-weight:900;line-height:.95;color:var(--n);font-variant-numeric:tabular-nums;transition:text-shadow .8s}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:center}
+.num{display:block;font-size:clamp(5rem,12vw,11rem);font-weight:900;line-height:.95;color:var(--n);font-variant-numeric:tabular-nums;transition:text-shadow .8s}
 .num.done{text-shadow:0 0 46px color-mix(in srgb,var(--n) 55%,transparent)}
 .facts span{font-size:clamp(1rem,1.6vw,1.3rem);color:var(--n)}
 .facts div:nth-child(1){--n:var(--lime)}.facts div:nth-child(2){--n:#8ff0e6}.facts div:nth-child(3){--n:var(--violet)}
