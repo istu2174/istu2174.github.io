@@ -136,14 +136,20 @@
   .pay dd{font-weight:600}
   .timer{display:inline-block;font:800 40px/1 var(--display);color:var(--orange);font-variant-numeric:tabular-nums}
   .pay .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-  .ticket{margin-top:30px;background:var(--turf);color:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0, 1fr) 200px}
+  .ticket{margin-top:30px;background:var(--turf);color:#fff;border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0, 1fr)}
   .ticket .main{padding:24px}
   .ticket .code{font:800 clamp(40px, 4vw, 60px)/1 var(--display);letter-spacing:.03em;white-space:nowrap}
   .ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:16px;font-size:15px}
   .ticket dt{color:#cfe6d4}
   .ticket dd{font-weight:600}
-  .ticket .stub{padding:24px 22px;border-left:3px dashed rgba(255,255,255,.6);display:flex;flex-direction:column;justify-content:space-between;gap:16px;background:#196a31}
-  .ticket .stub b{font:800 26px/1 var(--display);text-transform:uppercase}
+  .ticket .stub{padding:22px 24px;border-top:3px dashed rgba(255,255,255,.6);display:grid;grid-template-columns:auto minmax(0, 1fr);gap:12px 20px;align-items:start;background:#196a31}
+  .ticket .stub > b{grid-column:1 / -1}
+  .ticket .stub canvas{grid-column:1;grid-row:2 / span 3}
+  .ticket .stub > :not(b):not(canvas){grid-column:2;justify-self:start}
+  .ticket .stub b{font:800 22px/1.05 var(--display);text-transform:uppercase}
+  .ticket .stub canvas{width:148px;height:148px;background:#fff;padding:8px;image-rendering:pixelated;align-self:flex-start}
+  .ticket .wa-note{font-size:13px;color:#e3f1e6}
+  .ticket .in-badge{display:inline-block;margin-top:12px;background:var(--orange);color:var(--orange-ink);padding:4px 10px;font:700 15px var(--display);text-transform:uppercase}
 
   /* schedule board */
   .board-wrap{margin-top:28px;overflow-x:auto;border:2px solid var(--ink);background:var(--paper)}
@@ -180,8 +186,6 @@
     section{min-height:auto}
     .fields{grid-template-columns:1fr}
     .pay{grid-template-columns:1fr}
-    .ticket{grid-template-columns:1fr}
-    .ticket .stub{border-left:0;border-top:3px dashed rgba(255,255,255,.6)}
     footer .cols{grid-template-columns:1fr}
   }
   @media (max-width: 520px){
@@ -308,8 +312,11 @@
           <dl id="t-dl"></dl>
         </div>
         <div class="stub">
-          <b>Tunjukkan kode ini di meja depan</b>
-          <button class="btn btn-light" id="again-btn" type="button">Pesan jam lain</button>
+          <b>Tunjukkan kode atau QR ini di meja depan</b>
+          <canvas id="t-qr" aria-label="QR kode booking"></canvas>
+          <p class="wa-note" id="t-wa" aria-live="polite"></p>
+          <a class="btn btn-light" id="wa-btn" target="_blank" rel="noopener">Kirim ke WhatsApp</a>
+          <button class="btn btn-dark" id="again-btn" type="button">Pesan jam lain</button>
         </div>
       </div>
     </section>
@@ -336,6 +343,7 @@
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -543,6 +551,16 @@ async function openBooking(id) {
   } else if (data.status === 'paid') {
     $('t-code').textContent = data.code;
     $('t-dl').innerHTML = rows;
+    document.querySelectorAll('.in-badge').forEach(el => el.remove());
+    if (data.checked_in_at) $('t-code').insertAdjacentHTML('afterend',
+      `<span class="in-badge">Sudah check-in ${new Date(data.checked_in_at).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })}</span>`);
+    drawTicketQr(data.code);
+    const sent = sessionStorage.getItem('lapangin:wa:' + id);
+    $('t-wa').textContent = sent === '1' ? `Kode sudah dikirim ke WhatsApp ${data.phone_hint}.` : 'Simpan kode ini, atau kirim ke WhatsApp Anda:';
+    const text = `Booking Lapangin ${data.code}
+${data.court}, ${dayLabel(data.day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${pad2(data.start_hour)}.00-${pad2(data.start_hour + data.hours)}.00
+Tunjukkan kode ini di meja depan.`;
+    $('wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(text);
   } else {
     showAlert('book-alert', data.status === 'expired' ? ERR.HOLD_EXPIRED : 'Booking ini sudah dibatalkan.');
     resetFlow(false);
@@ -560,7 +578,10 @@ $('paid-btn').addEventListener('click', async () => {
     try { msg = errText(await error.context.json()); } catch { msg = errText(error); }
     showAlert('pay-alert', msg); b.disabled = false; return;
   }
-  if (data?.status === 'paid') { await openBooking(S.booking.id); loadBusy().then(renderBoard); }
+  if (data?.status === 'paid') {
+    if (data.wa_sent) sessionStorage.setItem('lapangin:wa:' + S.booking.id, '1');
+    await openBooking(S.booking.id); loadBusy().then(renderBoard);
+  }
 });
 $('cancel-btn').addEventListener('click', async () => {
   await db.rpc('lap_cancel', { p_id: S.booking.id });
@@ -576,6 +597,16 @@ function resetFlow(clearAlert) {
   $('pay').hidden = true; $('ticket').hidden = true; $('book-form').hidden = false;
   if (clearAlert) showAlert('book-alert', '');
   renderHours();
+}
+
+// a real QR of the booking code, for the front desk to scan
+function drawTicketQr(code) {
+  const c = $('t-qr');
+  if (!window.qrcode) { c.hidden = true; return; }
+  const q = qrcode(0, 'M'); q.addData(code); q.make();
+  const n = q.getModuleCount(); c.width = c.height = n;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.fillStyle = '#101512';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect(x, y, 1, 1);
 }
 
 // a QR-like picture seeded by the booking code; it is decoration, not a payable code
