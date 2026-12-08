@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arunika Estate — Rumah tropis modern di Bali, Bandung & Jakarta</title>
+<meta name="claude:search" content="Landing page agency properti fiktif dengan villa tropis modern 3D yang bisa diputar. Pengunjung menyaring listing per kota, mengklik titik di rumah untuk tur kamera, dan mengganti suasana senja atau malam. Tampilan panel kaca transparan bersudut tegas di atas langit senja realistis.">
+<meta name="description" content="Agency properti untuk rumah tropis modern. 86 listing terkurasi di Bali, Bandung dan Jakarta, lengkap dengan tur 3D.">
+<meta name="theme-color" content="#0f1c30">
+<meta property="og:title" content="Arunika Estate">
+<meta property="og:description" content="Rumah tropis modern di Bali, Bandung & Jakarta. Tur 3D sebelum survei.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4f1ec; --muted:rgba(244,241,236,.68); --accent:#f3b27a; --accent-ink:#2a1608;
+    --glass:rgba(255,255,255,.08); --glass-strong:rgba(255,255,255,.13);
+    --line:rgba(255,255,255,.18); --line-soft:rgba(255,255,255,.1);
+    --r:22px; --wrap:min(1240px, 100% - 48px);
+    --display:"Fraunces", Georgia, serif; --body:"Manrope", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body); color:var(--ink); line-height:1.55; font-size:16px;
+    background:linear-gradient(180deg,#0b1626 0%,#1a2a48 38%,#4a4d6e 62%,#c98a74 86%,#e9b28d 100%) fixed;
+    min-height:100vh; overflow-x:hidden;
+  }
+  #scene{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;display:block}
+  .wrap{width:var(--wrap);margin-inline:auto;position:relative}
+  main,header,footer{position:relative;z-index:2}
+  a{color:inherit}
+  .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:#111;padding:10px 16px;border-radius:0}
+  .skip:focus{top:12px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* glass */
+  .glass{
+    position:relative; isolation:isolate;
+    background:rgba(255,255,255,.035);
+    -webkit-backdrop-filter:blur(7px) saturate(135%); backdrop-filter:blur(7px) saturate(135%);
+    border:0; border-radius:0; box-shadow:none;
+    text-shadow:0 1px 14px rgba(5,10,20,.55);
+  }
+  /* cursor light that follows the pointer across a panel */
+  .glass::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,226,196,.10),transparent 60%)}
+  .glass:hover::before{opacity:1}
+
+  /* nav */
+  .nav{position:fixed;top:16px;left:0;right:0;z-index:20}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 20px;border-radius:0}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-size:22px;letter-spacing:-.01em}
+  .brand i{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 120%,var(--accent) 0 45%,transparent 46%),linear-gradient(#fff3,#fff1);border:1px solid var(--line)}
+  .nav ul{display:flex;gap:6px;list-style:none}
+  .nav ul a{display:block;padding:10px 14px;border-radius:0;text-decoration:none;color:var(--muted);font-weight:500;transition:color .2s,background .2s}
+  .nav ul a:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+  .menu-btn{display:none}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:0;font:600 15px var(--body);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 30px -10px rgba(243,178,122,.7)}
+  .btn-primary:hover{background:#f7c294}
+  .btn-ghost{background:rgba(255,255,255,.08);color:var(--ink);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .btn-ghost:hover{background:rgba(255,255,255,.16)}
+  .btn svg{width:16px;height:16px;transition:transform .2s}
+  .btn:hover svg{transform:translateX(3px)}
+
+  section{min-height:100svh;padding:120px 0 80px;display:flex;align-items:center}
+  section > .wrap{width:var(--wrap)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .eyebrow::before{content:"";width:18px;height:1px;background:currentColor}
+  h1,h2{font-family:var(--display);font-weight:400;letter-spacing:-.02em;line-height:1.02}
+  h1{font-size:clamp(44px,6.4vw,92px)}
+  h2{font-size:clamp(36px,4.6vw,64px)}
+  h1 em,h2 em{font-style:italic;color:var(--accent)}
+  .lead{color:var(--muted);font-size:18px;max-width:46ch}
+
+  /* hero */
+  .hero .card{max-width:620px;padding:44px}
+  .hero h1{margin:18px 0 20px}
+  .hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .facts{display:flex;gap:28px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line-soft)}
+  .facts b{display:block;font-family:var(--display);font-size:34px;font-weight:400;line-height:1}
+  .facts span{font-size:13px;color:var(--muted)}
+  .drag-hint{position:absolute;right:0;bottom:-40px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);padding:10px 16px;border-radius:0}
+  [data-enter]{animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes enter{from{opacity:0;transform:translateY(24px)}}
+
+  /* listings */
+  .head-row{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px;border-radius:0}
+  .chip{min-height:44px;padding:0 18px;border-radius:0;border:0;background:transparent;color:var(--muted);font:600 14px var(--body);cursor:pointer;transition:background .2s,color .2s}
+  .chip:hover{color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#111}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .listing{padding:10px;text-decoration:none;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+  .listing:hover{transform:translateY(-2px);background:rgba(255,255,255,.06)}
+  .listing figure{aspect-ratio:4/3;border-radius:0;overflow:hidden;position:relative}
+  .listing img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+  .listing:hover img{transform:scale(1.03)}
+  .tag{position:absolute;top:10px;left:10px;padding:6px 12px;border-radius:0;font-size:12px;font-weight:600;background:rgba(15,25,45,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .listing .body{padding:16px 10px 8px}
+  .listing h3{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15}
+  .loc{color:var(--muted);font-size:14px;margin-top:2px}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft);font-size:14px;color:var(--muted)}
+  .meta strong{color:var(--ink);font-size:17px}
+  .listing[hidden]{display:none}
+
+  /* tour */
+  .tour .wrap{display:grid;grid-template-columns:420px 1fr;gap:40px;align-items:center}
+  .tour .card{padding:36px;background:rgba(8,14,26,.16)}
+  .contact .intro{padding:36px}
+  .contact .intro .contact-list li{background:rgba(255,255,255,.04)}
+  .tour h2{margin:14px 0 16px}
+  .spots{display:grid;gap:8px;margin-top:26px}
+  .spot{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 18px;border-radius:0;border:0;border-left:2px solid transparent;background:rgba(255,255,255,.04);color:var(--ink);font:600 15px var(--body);cursor:pointer;text-align:left;transition:background .2s,border-color .2s,transform .2s}
+  .spot:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  .spot[aria-pressed="true"]{background:rgba(243,178,122,.14);border-left-color:var(--accent)}
+  .spot small{color:var(--muted);font-weight:500}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .specs div{padding:14px;border-radius:0;background:rgba(255,255,255,.04)}
+  .specs b{display:block;font-family:var(--display);font-weight:400;font-size:24px}
+  .specs span{font-size:12px;color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+  .step{padding:30px}
+  .step .n{font-family:var(--display);font-style:italic;font-size:46px;color:var(--accent);line-height:1}
+  .step h3{font-size:20px;margin:18px 0 8px;font-weight:600}
+  .step p{color:var(--muted)}
+  .step ul{list-style:none;margin-top:16px;display:grid;gap:6px;font-size:14px}
+  .step li::before{content:"✓";color:var(--accent);margin-right:8px}
+
+  /* contact */
+  .contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .contact form{padding:34px;display:grid;gap:16px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:14px;font-weight:600}
+  .field input,.field select,.field textarea{width:100%;min-height:50px;padding:12px 16px;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.22);background:rgba(10,18,32,.2);color:var(--ink);font:500 15px var(--body);transition:border-color .2s,background .2s}
+  .field textarea{min-height:110px;resize:vertical}
+  .field select option{color:#111}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-bottom-color:var(--accent);background:rgba(10,18,32,.35)}
+  .field .err{font-size:13px;color:#ffb4a8;min-height:0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .contact-list{list-style:none;margin-top:30px;display:grid;gap:14px}
+  .contact-list li{display:flex;gap:14px;align-items:center;padding:14px 18px;border-radius:0}
+  .contact-list span{color:var(--muted);font-size:13px;display:block}
+  .form-note{font-size:14px;color:var(--muted)}
+
+  footer{padding:30px 0 40px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 26px;font-size:13px;color:var(--muted)}
+
+  /* 3D pins */
+  .pins{position:fixed;inset:0;z-index:3;pointer-events:none}
+  .pin{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:0;background:none;cursor:pointer;pointer-events:auto;transition:opacity .3s}
+  .pin.off{opacity:0;pointer-events:none}
+  .pin i{position:absolute;inset:15px;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 0 4px rgba(243,178,122,.25)}
+  .pin i::after{content:"";position:absolute;inset:-7px;border:1px solid var(--accent);animation:pulse 2.6s ease-out infinite}
+  @keyframes pulse{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.8)}}
+  .pin span{position:absolute;left:44px;top:50%;translate:0 -50%;white-space:nowrap;padding:8px 12px;font:600 13px var(--body);color:var(--ink);background:rgba(10,16,30,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+  .pin:hover span,.pin:focus-visible span{opacity:1;transform:none}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .mode-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;background:rgba(255,255,255,.06);color:var(--ink);font:600 14px var(--body);cursor:pointer;transition:background .2s}
+  .mode-btn:hover{background:rgba(255,255,255,.14)}
+  .mode-btn[aria-pressed="true"]{background:rgba(243,178,122,.2)}
+  .mode-btn svg{width:15px;height:15px}
+  main{touch-action:pan-y}
+  section{cursor:grab}
+  body.dragging, body.dragging section{cursor:grabbing;user-select:none}
+  .glass{cursor:auto}
+  #scene{opacity:0;transition:opacity 1.2s}
+  #scene.ready{opacity:1}
+
+  @media (max-width:1024px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .tour .wrap,.contact .wrap{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    :root{--wrap:calc(100% - 32px)}
+    .nav ul{display:none}
+    .nav ul.open{display:flex;position:fixed;inset:84px 16px auto;flex-direction:column;padding:12px;border-radius:0;background:rgba(10,16,30,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+    .nav ul.open a{padding:14px 16px;font-size:17px}
+    .menu-btn{display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;border-radius:0;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:600 14px var(--body);padding:0 16px;cursor:pointer}
+    .nav .btn-primary{display:none}
+    .mode-btn{min-height:44px;padding:0 12px}
+    .hero{align-items:flex-end;padding-bottom:40px}
+    .hero .card{padding:22px}
+    .hero h1{font-size:38px;margin:12px 0 12px}
+    .hero .lead{font-size:15px}
+    .hero .actions{margin-top:18px;gap:8px}
+    .facts{margin-top:18px;padding-top:14px}
+    .hero .actions .btn{flex:1 1 100%}
+    .facts{gap:18px}
+    .facts b{font-size:26px}
+    .drag-hint{display:none}
+    .grid{grid-template-columns:1fr}
+    .specs{grid-template-columns:repeat(3,1fr)}
+    .row2{grid-template-columns:1fr}
+    section{padding:100px 0 60px}
+    .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,12,22,.32)}
+    .glass::before{display:none}
+    .tour{padding:84px 0 18px;align-items:stretch}
+    .tour .wrap{display:flex;flex-direction:column;min-height:calc(100svh - 102px)}
+    .tour .card{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:0;background:none}
+    .tour h2{font-size:30px;margin:8px 0 auto}
+    .tour .card{justify-content:flex-start}
+    .tour .lead,.tour .specs{display:none}
+    .spots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0;padding-bottom:4px;scrollbar-width:none}
+    .spot{flex:none;scroll-snap-align:start;min-height:48px;background:rgba(8,12,22,.5)}
+    .spot small{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div class="pins">
+  <button class="pin off" data-spot="pool" data-pos="0,0.9,6.6" aria-label="Lihat kolam renang"><i></i><span>Kolam renang</span></button>
+  <button class="pin off" data-spot="inside" data-pos="-2,1.9,-1.6" aria-label="Lihat ruang keluarga"><i></i><span>Ruang keluarga</span></button>
+  <button class="pin off" data-spot="top" data-pos="1.5,7.6,-0.2" aria-label="Lihat dari atas"><i></i><span>Atap & lahan</span></button>
+</div>
+
+<header class="nav">
+  <div class="wrap glass">
+    <a class="brand" href="#top"><i aria-hidden="true"></i>Arunika</a>
+    <ul id="menu">
+      <li><a href="#listing">Listing</a></li>
+      <li><a href="#tur">Tur 3D</a></li>
+      <li><a href="#cara">Cara kerja</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="mode-btn" aria-pressed="false" aria-label="Ganti suasana senja atau malam"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.2A6 6 0 1 0 13.8 10 4.8 4.8 0 0 1 10.5 2.2Z" fill="currentColor"/></svg><span>Malam</span></button>
+      <a class="btn btn-primary" href="#kontak">Jadwalkan survei</a>
+    </div>
+    <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" data-cam="hero">
+    <div class="wrap">
+      <div class="card glass" data-enter>
+        <span class="eyebrow">Agency properti · sejak 2017</span>
+        <h1>Rumah tropis modern, <em>dilihat dulu</em> dalam 3D.</h1>
+        <p class="lead">Kami menjual dan menyewakan rumah rancangan arsitek di Bali, Bandung, dan Jakarta. Lihat rumahnya dalam 3D sebelum survei ke lokasi.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#listing">Lihat listing <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+          <a class="btn btn-ghost" href="#tur">Mulai tur 3D</a>
+        </div>
+        <div class="facts">
+          <div><b>86</b><span>listing terkurasi</span></div>
+          <div><b>412</b><span>unit terjual</span></div>
+          <div><b>3</b><span>kota</span></div>
+        </div>
+      </div>
+      <div class="drag-hint glass" aria-hidden="true">Seret area kosong untuk memutar rumah, atau klik titik pada rumah</div>
+    </div>
+  </section>
+
+  <section id="listing" data-cam="listing">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <span class="eyebrow">Listing pilihan</span>
+          <h2 style="margin-top:14px">Rumah yang <em>siap dihuni</em></h2>
+        </div>
+        <div class="chips glass" role="group" aria-label="Filter kota">
+          <button class="chip" aria-pressed="true" data-city="all">Semua</button>
+          <button class="chip" aria-pressed="false" data-city="bali">Bali</button>
+          <button class="chip" aria-pressed="false" data-city="bandung">Bandung</button>
+          <button class="chip" aria-pressed="false" data-city="jakarta">Jakarta</button>
+        </div>
+      </div>
+      <div class="grid">
+        <a class="listing glass" href="#tur" data-city="bali">
+          <figure><img src="assets/img/1613490493576-7fde63acd811.jpg" alt="Villa putih dengan kolam renang di senja hari" loading="lazy"><span class="tag">Dijual</span></figure>
+          <div class="body"><h3>Villa Teras Sawah</h3><p class="loc">Canggu, Bali</p>
+          <div class="meta"><span>4 KT · 4 KM · 420 m²</span><strong>Rp 9,8 M</strong></div></div>
+        </a>
+        <a class="listing glass" href="#tur" data-city="bandung">
+          <figure><img src="assets/img/1600596542815-ffad4c1539a9.jpg" alt="Rumah modern dua lantai dengan halaman rumput" loading="lazy"><span class="tag">Dijual</span></figure>
+          <div class="body"><h3>Rumah Lereng Pinus</h3><p class="loc">Dago, Bandung</p>
+          <div class="meta"><span>5 KT · 4 KM · 380 m²</span><strong>Rp 6,2 M</strong></div></div>
+        </a>
+        <a class="listing glass" href="#tur" data-city="jakarta">
+          <figure><img src="assets/img/1600585154340-be6161a56a0c.jpg" alt="Fasad rumah modern dengan kaca besar dan lampu menyala" loading="lazy"><span class="tag">Dijual</span></figure>
+          <div class="body"><h3>Rumah Kaca Kemang</h3><p class="loc">Kemang, Jakarta Selatan</p>
+          <div class="meta"><span>4 KT · 5 KM · 450 m²</span><strong>Rp 14,5 M</strong></div></div>
+        </a>
+        <a class="listing glass" href="#tur" data-city="bali">
+          <figure><img src="assets/img/1512917774080-9991f1c4c750.jpg" alt="Rumah putih dengan kolam renang dan langit biru" loading="lazy"><span class="tag">Disewakan</span></figure>
+          <div class="body"><h3>Villa Batu Karang</h3><p class="loc">Uluwatu, Bali</p>
+          <div class="meta"><span>3 KT · 3 KM · 300 m²</span><strong>Rp 85 jt/bln</strong></div></div>
+        </a>
+        <a class="listing glass" href="#tur" data-city="jakarta">
+          <figure><img src="assets/img/1600607687939-ce8a6c25118c.jpg" alt="Ruang tamu terang dengan jendela tinggi" loading="lazy"><span class="tag">Disewakan</span></figure>
+          <div class="body"><h3>Townhouse Cipete</h3><p class="loc">Cipete, Jakarta Selatan</p>
+          <div class="meta"><span>3 KT · 3 KM · 210 m²</span><strong>Rp 45 jt/bln</strong></div></div>
+        </a>
+        <a class="listing glass" href="#tur" data-city="bandung">
+          <figure><img src="assets/img/1564013799919-ab600027ffc6.jpg" alt="Rumah dengan kolam renang dan taman" loading="lazy"><span class="tag">Dijual</span></figure>
+          <div class="body"><h3>Rumah Kebun Ciumbuleuit</h3><p class="loc">Ciumbuleuit, Bandung</p>
+          <div class="meta"><span>4 KT · 3 KM · 340 m²</span><strong>Rp 4,9 M</strong></div></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tour" id="tur" data-cam="tour">
+    <div class="wrap">
+      <div class="card glass">
+        <span class="eyebrow">Tur 3D</span>
+        <h2>Villa Teras Sawah, <em>dari segala sisi</em></h2>
+        <p class="lead">Pilih titik pandang, dan kamera akan bergerak ke sana. Anda juga dapat memutar rumah dengan menyeret layar.</p>
+        <div class="spots" role="group" aria-label="Titik pandang tur">
+          <button class="spot" aria-pressed="true" data-spot="ext">Tampak depan <small>Fasad kaca</small></button>
+          <button class="spot" aria-pressed="false" data-spot="pool">Kolam renang <small>9 × 3,5 m</small></button>
+          <button class="spot" aria-pressed="false" data-spot="inside">Ruang keluarga <small>Plafon 3,2 m</small></button>
+          <button class="spot" aria-pressed="false" data-spot="top">Dari atas <small>Lahan 600 m²</small></button>
+        </div>
+        <div class="specs">
+          <div><b>4</b><span>Kamar tidur</span></div>
+          <div><b>420</b><span>m² bangunan</span></div>
+          <div><b>SHM</b><span>Sertifikat</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara" data-cam="steps">
+    <div class="wrap">
+      <span class="eyebrow">Cara kerja</span>
+      <h2 style="margin-top:14px;max-width:16ch">Dari layar ke kunci rumah, <em>tiga langkah</em></h2>
+      <div class="steps">
+        <article class="step glass">
+          <div class="n">01</div>
+          <h3>Tur 3D dan video</h3>
+          <p>Setiap listing kami pindai sendiri, sehingga Anda dapat memeriksa tata ruang sebelum berangkat.</p>
+          <ul><li>Denah dengan ukuran</li><li>Arah matahari pagi dan sore</li></ul>
+        </article>
+        <article class="step glass">
+          <div class="n">02</div>
+          <h3>Survei bersama agen</h3>
+          <p>Satu agen mendampingi Anda sejak survei hingga negosiasi harga dengan pemilik.</p>
+          <ul><li>Jadwal di akhir pekan</li><li>Pemeriksaan legalitas di awal</li></ul>
+        </article>
+        <article class="step glass">
+          <div class="n">03</div>
+          <h3>Akad dan serah terima</h3>
+          <p>Kami menyiapkan notaris, pengajuan KPR bila diperlukan, dan berita acara serah terima.</p>
+          <ul><li>Mitra 6 bank KPR</li><li>Rincian biaya sejak awal</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="kontak" data-cam="contact">
+    <div class="wrap">
+      <div class="intro glass">
+        <span class="eyebrow">Jadwalkan survei</span>
+        <h2 style="margin-top:14px">Ceritakan rumah <em>impian Anda</em></h2>
+        <p class="lead" style="margin-top:16px">Agen kami akan membalas dalam satu hari kerja dengan tiga listing yang sesuai.</p>
+        <ul class="contact-list">
+          <li><div><span>Kantor</span>Jalan Kemang Raya, Jakarta Selatan</div></li>
+          <li><div><span>Email</span><a href="mailto:halo@arunika.example">halo@arunika.example</a></div></li>
+        </ul>
+      </div>
+      <form class="glass" id="form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="f-name">Nama</label><input id="f-name" name="name" autocomplete="name" required><p class="err" id="e-name"></p></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><p class="err" id="e-email"></p></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-city">Kota</label><select id="f-city" name="city"><option>Bali</option><option>Bandung</option><option>Jakarta</option></select></div>
+          <div class="field"><label for="f-budget">Budget</label><select id="f-budget" name="budget"><option>Di bawah Rp 5 M</option><option>Rp 5–10 M</option><option>Di atas Rp 10 M</option><option>Sewa bulanan</option></select></div>
+        </div>
+        <div class="field"><label for="f-msg">Catatan</label><textarea id="f-msg" name="msg" placeholder="Contoh: 4 kamar, ada kolam, dekat sekolah internasional"></textarea></div>
+        <button class="btn btn-primary" type="submit">Kirim permintaan survei</button>
+        <p class="form-note" id="form-note" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap glass">
+    <span>© 2026 Arunika Estate. Contoh situs, listing fiktif.</span>
+    <span>Foto: Unsplash. Langit, tekstur dan model 3D: Poly Haven (CC0). 3D: three.js.</span>
+  </div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script>
+  // UI: menu, filter, form (no 3D dependency)
+  const menuBtn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+  menuBtn.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'Tutup' : 'Menu';
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); menuBtn.textContent = 'Menu'; }));
+
+  document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === chip));
+    const city = chip.dataset.city;
+    document.querySelectorAll('.listing').forEach(l => l.hidden = city !== 'all' && l.dataset.city !== city);
+  }));
+
+  document.getElementById('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, name = f.name.value.trim(), email = f.email.value.trim();
+    document.getElementById('e-name').textContent = name ? '' : 'Mohon isi nama Anda.';
+    document.getElementById('e-email').textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Format email belum sesuai.';
+    if (!name || document.getElementById('e-email').textContent) return;
+    // shortcut: opens the visitor's mail app, swap for a real endpoint when the agency has one
+    const body = `Nama: ${name}%0AEmail: ${email}%0AKota: ${f.city.value}%0ABudget: ${f.budget.value}%0A%0A${encodeURIComponent(f.msg.value)}`;
+    location.href = `mailto:halo@arunika.example?subject=Permintaan survei&body=${body}`;
+    document.getElementById('form-note').textContent = 'Aplikasi email Anda terbuka dengan pesan yang sudah terisi. Silakan kirim dari sana.';
+  });
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { Water } from 'three/addons/objects/Water.js';
+
+const canvas = document.getElementById('scene');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 760px)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.5;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 20000);
+scene.fog = new THREE.Fog(0xb9b3b5, 300, 3500);
+
+// physical sky; the sea sits on the -x side below a cliff
+const sky = new Sky(); sky.scale.setScalar(10000); scene.add(sky);
+sky.material.uniforms.turbidity.value = 3;
+sky.material.uniforms.rayleigh.value = 2.2;
+sky.material.uniforms.mieCoefficient.value = 0.0022;
+sky.material.uniforms.mieDirectionalG.value = 0.85;
+const sunDir = new THREE.Vector3();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(); const envSky = new Sky(); envSky.scale.setScalar(10000); envScene.add(envSky);
+envSky.material.uniforms = sky.material.uniforms;
+let envRT = null;
+function setSun(elevation, azimuth) {
+  sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elevation), THREE.MathUtils.degToRad(azimuth));
+  sky.material.uniforms.sunPosition.value.copy(sunDir);
+  envRT?.dispose(); envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture;
+}
+
+// textures (Poly Haven, CC0)
+const texLoader = new THREE.TextureLoader();
+const aniso = renderer.capabilities.getMaxAnisotropy();
+function tex(file, repeat, srgb = false) {
+  const t = texLoader.load(`assets/tex/${file}.jpg`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = aniso;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function pbr(id, repeat, extra = {}) {
+  return new THREE.MeshStandardMaterial({ map: tex(`${id}_diff`, repeat, true), normalMap: tex(`${id}_nor_gl`, repeat), roughnessMap: tex(`${id}_rough`, repeat), ...extra });
+}
+
+// baked in Blender (Cycles): sky light, bounce and soft occlusion for the whole villa
+const lightMap = texLoader.load(mobile ? 'assets/villa/lightmap_1k.jpg' : 'assets/villa/lightmap.jpg');
+lightMap.colorSpace = THREE.SRGBColorSpace; lightMap.flipY = false; lightMap.channel = 1;
+const LMI = Math.PI * 1.0, baked = { lightMap, lightMapIntensity: LMI, envMapIntensity: 0.35 };
+const M = {
+  plaster: pbr('brushed_concrete', 1, baked),
+  floor: pbr('brushed_concrete', 1, { ...baked, roughness: 0.5 }),
+  wood: pbr('american_walnut_veneer', 1, baked),
+  deck: pbr('brown_planks_05', 1, baked),
+  tiles: pbr('blue_floor_tiles_01', 1, { ...baked, color: 0xbfe0e6 }),
+  hedge: pbr('forest_leaves_02', 1, { ...baked, color: 0x7f9f6f }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.35, metalness: 0.8, ...baked }),
+  fabric: new THREE.MeshStandardMaterial({ color: 0xc9c0b2, roughness: 0.95, ...baked }),
+  warm: new THREE.MeshStandardMaterial({ color: 0xffe2bb, emissive: 0xffd2a0, emissiveIntensity: 2 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xa9bccb, roughness: 0.02, metalness: 0.1, transparent: true, opacity: 0.22, envMapIntensity: 1.8, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
+};
+// white plaster and pale floor: keep the surface relief, drop the colour map
+for (const k of ['plaster', 'floor']) { M[k].map = null; M[k].normalScale.set(0.3, 0.3); }
+M.plaster.color.set(0xf2f1ee); M.floor.color.set(0xcfcdc9);
+
+// pool water
+const waterNormals = texLoader.load('assets/tex/waternormals.jpg');
+waterNormals.wrapS = waterNormals.wrapT = THREE.RepeatWrapping;
+const poolNormals = waterNormals.clone(); poolNormals.repeat.set(2, 1); poolNormals.needsUpdate = true;
+M.water = new THREE.MeshPhysicalMaterial({ color: 0x2a9bb3, roughness: 0.03, transparent: true, opacity: 0.78, normalMap: poolNormals, normalScale: new THREE.Vector2(0.3, 0.3), clearcoat: 0.6, envMapIntensity: 0.7, depthWrite: false });
+
+// sun matching the sky
+const sun = new THREE.DirectionalLight(0xffd2a8, 3.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(mobile ? 1024 : 4096, mobile ? 1024 : 4096);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 });
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+scene.add(sun, sun.target);
+
+const house = new THREE.Group(); scene.add(house);
+function plane(w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.receiveShadow = true; house.add(m); return m;
+}
+// world-scaled UVs for the tiling textures (the glTF's own UV is the lightmap)
+function boxUV(geo, scale = 0.25) {
+  const n = geo.attributes.normal, p = geo.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i));
+    const [u, v] = ax > 0.5 ? [p.getZ(i), p.getY(i)] : ay > 0.5 ? [p.getX(i), p.getZ(i)] : [p.getX(i), p.getY(i)];
+    uv[i * 2] = u * scale; uv[i * 2 + 1] = v * scale;
+  }
+  geo.setAttribute('uv1', geo.attributes.uv);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+const gltf = new GLTFLoader();
+// The artifact host's CSP blocks fetch() of data: URIs, so the embedded buffer is decoded here
+// and handed to GLTFLoader as an in-memory GLB: no request besides the .json itself.
+async function loadModel(url) {
+  const g = await (await fetch(url)).json();
+  const b64 = g.buffers[0].uri.split(',')[1], raw = atob(b64), bin = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  delete g.buffers[0].uri; g.buffers[0].byteLength = bin.length;
+  const pad4 = n => (n + 3) & ~3;
+  const json = new TextEncoder().encode(JSON.stringify(g));
+  const jl = pad4(json.length), bl = pad4(bin.length), glb = new Uint8Array(12 + 8 + jl + 8 + bl);
+  const dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  glb.fill(0x20, 20, 20 + jl); glb.set(json, 20);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
+  return gltf.parseAsync(glb.buffer, url.slice(0, url.lastIndexOf('/') + 1));
+}
+loadModel('assets/villa/villa.json').then(({ scene: v }) => {
+  v.traverse(o => {
+    if (!o.isMesh) return;
+    boxUV(o.geometry);
+    o.material = M[o.material.name] || M.plaster;
+    o.castShadow = o.material !== M.warm; o.receiveShadow = true;
+  });
+  house.add(v);
+}).catch(e => console.error('villa', e));
+
+// glass and water stay live (transparent, reflective)
+plane(12.3, 3, 0.04, M.glass, 0.15, 2.1, 3.6);
+plane(0.04, 3, 7, M.glass, 6.3, 2.1, 0);
+plane(9.6, 2.6, 0.04, M.glass, 1.5, 5.4, 3.2);
+plane(9.6, 1, 0.03, M.glass, 1.5, 4.6, 3.6);
+const water = plane(8.8, 0.02, 3.4, M.water, 0, 0.18, 6.6);
+const poolLight = new THREE.PointLight(0x7fe3ff, 0.6, 6, 2); poolLight.position.set(0, -0.6, 6.6); house.add(poolLight);
+const lamps = [];
+for (const [x, y, z, i] of [[-3, 2.8, -1, 9], [3, 2.8, -1, 9], [1.5, 6.1, -1, 7], [-2, 6.1, -1, 5]]) {
+  const p = new THREE.PointLight(0xffd6a8, i, 9, 2); p.position.set(x, y, z); p.userData.base = i; house.add(p); lamps.push(p);
+}
+// the baked warm boxes get a live emissive copy for the night switch
+for (const [w, h, d, x, y, z] of [[0.5, 0.5, 0.5, -4.7, 2.6, -2.6], [2.4, 0.04, 0.5, 2.5, 3.62, -1], [3, 0.04, 2, 0, 6.88, -1]]) plane(w + 0.01, h + 0.01, d + 0.01, M.warm, x, y, z);
+
+// terrain: lawn plateau, cliff at x = -16, beach, then the sea
+const CLIFF = -16, SEA = -7.2;
+function height(x, z) {
+  const n = Math.sin(x * 0.11 + z * 0.07) * 0.6 + Math.sin(x * 0.031 - z * 0.05) * 1.4 + Math.sin(z * 0.13) * 0.3;
+  if (x > CLIFF) {
+    const far = THREE.MathUtils.smoothstep(Math.hypot(x - 10, z), 45, 260);
+    return far * (6 + n * 4) + (x < 14 && x > -14 && Math.abs(z) < 16 ? 0 : 0.02 * n);
+  }
+  const drop = THREE.MathUtils.smoothstep(x, CLIFF - 3.5, CLIFF);
+  const beach = -7.0 + (x - (CLIFF - 3.5)) * 0.05 + n * 0.08;
+  return THREE.MathUtils.lerp(beach, 0, drop) + (1 - drop) * drop * 4 * (Math.sin(z * 0.9) * 0.6 + Math.sin(z * 2.3) * 0.25);
+}
+const SEG = mobile ? 220 : 360, SIZE = 700;
+const tg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); tg.rotateX(-Math.PI / 2); tg.translate(140, 0, 0);
+{ const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i))); tg.computeVertexNormals(); }
+const grassT = tex('sparse_grass_diff', 1, true), sandT = tex('coast_sand_01_diff', 1, true), rockT = tex('cliff_side_diff', 1, true);
+const groundN = tex('sparse_grass_nor_gl', 1), rockN = tex('cliff_side_nor_gl', 1);
+const terrainMat = new THREE.MeshStandardMaterial({ map: grassT, normalMap: groundN, roughness: 0.95, color: 0xffffff });
+terrainMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, { tSand: { value: sandT }, tRock: { value: rockT }, tRockN: { value: rockN } });
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vNW;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed,1.)).xyz; vNW = normalize(mat3(modelMatrix) * objectNormal);');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tSand, tRock, tRockN; varying vec3 vW; varying vec3 vNW;')
+    .replace('#include <map_fragment>', `
+      vec2 wuv = vW.xz;
+      vec3 g = texture2D(map, wuv * 0.18).rgb * vec3(0.78, 1.0, 0.6);
+      g = mix(g, texture2D(map, wuv * 0.023).rgb * vec3(0.7, 0.95, 0.55), 0.45);
+      vec3 sd = texture2D(tSand, wuv * 0.12).rgb * 1.08;
+      vec3 rk = texture2D(tRock, vec2(vW.z, vW.y) * 0.09).rgb;
+      float slope = 1. - vNW.y;
+      float wSand = smoothstep(-4.8, -6.2, vW.y);
+      float wRock = smoothstep(0.28, 0.5, slope);
+      vec3 col = mix(mix(g, sd, wSand), rk, wRock);
+      diffuseColor.rgb *= col;`);
+};
+const terrain = new THREE.Mesh(tg, terrainMat); terrain.receiveShadow = true; scene.add(terrain);
+
+// ocean with real reflections
+const ocean = new Water(new THREE.PlaneGeometry(20000, 20000), {
+  textureWidth: mobile ? 256 : 512, textureHeight: mobile ? 256 : 512, waterNormals,
+  sunDirection: new THREE.Vector3(), sunColor: 0xffffff, waterColor: 0x062a38, distortionScale: 2.6, fog: true,
+});
+ocean.rotation.x = -Math.PI / 2; ocean.position.set(-10000 + CLIFF - 3, SEA, 0); scene.add(ocean);
+
+// grass blades on the lawn, swaying a little in the wind
+{
+  const N = mobile ? 20000 : 110000;
+  const blade = new THREE.PlaneGeometry(0.035, 0.26, 1, 3); blade.translate(0, 0.13, 0);
+  { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.26; p.setX(i, p.getX(i) * (1 - y * 0.85)); } }
+  const gm = new THREE.MeshStandardMaterial({ color: 0x5f7d34, roughness: 0.85, side: THREE.DoubleSide });
+  const uTime = { value: 0 };
+  gm.onBeforeCompile = sh => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying float vH; varying vec2 vIP;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vH = position.y / 0.26;
+        vec4 ip = instanceMatrix * vec4(0.,0.,0.,1.); vIP = ip.xz;
+        transformed.x += sin(uTime * 1.6 + ip.x * 0.35 + ip.z * 0.2) * 0.035 * vH * vH;
+        transformed.z += cos(uTime * 1.2 + ip.x * 0.2) * 0.02 * vH * vH;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH; varying vec2 vIP;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(0.3, 0.38, 0.2), vec3(1.1, 1.08, 0.72), vH) * (0.82 + 0.3 * fract(sin(dot(vIP, vec2(12.9898, 78.233))) * 43758.5453));');
+  };
+  const grass = new THREE.InstancedMesh(blade, gm, N);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  let k = 0;
+  while (k < N) {
+    const x = THREE.MathUtils.randFloat(CLIFF + 0.4, 34), z = THREE.MathUtils.randFloat(-30, 34);
+    if (x > -10.6 && x < 10.6 && z > -6.4 && z < 9.6) continue;          // villa and terrace
+    if (Math.abs(x) > 12.2 && Math.abs(x) < 13.4 && z > -4.6 && z < 7.6) continue; // hedges
+    if (z > -6.1 && z < -4.9 && Math.abs(x) < 13.4) continue;
+    pos.set(x, height(x, z), z);
+    q.setFromAxisAngle(up, Math.random() * Math.PI);
+    const h = 0.5 + Math.random() * 0.9; s.set(1, h, 1);
+    grass.setMatrixAt(k++, m4.compose(pos, q, s));
+  }
+  grass.receiveShadow = true; scene.add(grass);
+  scene.userData.grassTime = uTime;
+}
+
+// window to the sea: stepping stones end at a glass balustrade on the cliff edge
+for (let z = -8; z <= 14; z += 2.2) plane(2.2, 1.0, 0.03, M.glass, CLIFF + 0.6, 0.5, z).rotation.y = Math.PI / 2;
+
+// real scanned models (Poly Haven, CC0); heavy ones only on desktop
+function place(id, height, spots, desktopOnly = false) {
+  if (desktopOnly && mobile) return;
+  loadModel(`assets/models/${id}/${id}.json`).then(({ scene: m }) => {
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+    const k = height / (b.max.y - b.min.y);
+    m.scale.setScalar(k); m.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+    for (const [x, y, z, ry = 0, sc = 1] of spots) {
+      const g = new THREE.Group(); g.add(m.clone());
+      g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(sc); scene.add(g);
+    }
+  }).catch(e => console.error(id, e));
+}
+place('coffee_table_round_01', 0.42, [[-2, 0.62, -0.6]]);
+place('outdoor_table_chair_set_01', 0.95, [[7.4, 0.3, 6.6, 0.5]]);
+place('shrub_03', 1.6, [[-11.9, 0, -3, 0, 1.1], [-11.9, 0, 1, 2, 0.9], [-11.9, 0, 5, 4, 1.2], [11.9, 0, -3, 1, 1], [11.9, 0, 1.5, 3, 1.2], [11.9, 0, 5.5, 5, 0.9], [-14.2, 0, 11, 1, 1.3], [14, 0, 12, 2, 1.1]]);
+place('shrub_04', 1.1, [[-8, 0.9, 8.4, 0], [8, 0.9, 8.4, 2], [-9.5, 0, -6.6, 0, 1.4], [9.5, 0, -6.6, 2, 1.4], [-14.5, 0, -7, 1, 1.5]]);
+place('pachira_aquatica_01', 2.2, [[-5.4, 0.6, -2.9, 0.4]], true);
+place('potted_plant_02', 1.1, [[5.6, 4.08, 2.5, 0], [-2.6, 4.08, 2.5, 1.5]], true);
+
+// golden hour, sun low over the sea side
+let sunElev = 11;
+const SUN_AZ = -62;
+setSun(sunElev, SUN_AZ);
+
+// stars, visible at night
+const starGeo = new THREE.BufferGeometry(), SN = 900, sp = new Float32Array(SN * 3);
+for (let i = 0; i < SN; i++) { const th = Math.random() * Math.PI * 2, ph = 0.05 + Math.random() * 1.3; sp.set([Math.cos(th) * Math.cos(ph) * 5000, Math.sin(ph) * 5000, Math.sin(th) * Math.cos(ph) * 5000], i * 3); }
+starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+scene.add(stars);
+
+// post: ambient occlusion (desktop)
+let composer = null;
+if (!mobile) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+  ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+}
+
+// camera shots
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const shots = {
+  hero:    { p: V(21, 6.5, 24),  t: mobile ? V(1, -4, 2) : V(-6, 3, 5.5) },
+  listing: { p: V(-20, 18, 16),  t: V(0, 1, 0) },
+  tour:    { p: V(15, 4.5, 15),  t: mobile ? V(1, 4, 0) : V(-4.5, 3, 4.5) },
+  steps:   { p: V(-7, 3.5, -13), t: V(-60, -3, 10) },
+  contact: { p: V(4, 2.5, 26),   t: mobile ? V(1, 3, 0) : V(5, 3, 0) },
+};
+const spots = {
+  ext:    shots.tour,
+  pool:   { p: V(5, 1.3, 12.5),  t: mobile ? V(0, 1, 5) : V(-3, 1.1, 5) },
+  inside: { p: V(4.5, 2.1, 2),   t: V(-3.5, 1.5, -2) },
+  top:    { p: V(1, 30, 6),      t: mobile ? V(1, 0, 1) : V(-5, 0, 1) },
+};
+const sections = [...document.querySelectorAll('[data-cam]')];
+let tourShot = spots.ext;
+const spotBtns = [...document.querySelectorAll('.spot')];
+function pickSpot(name) {
+  spotBtns.forEach(o => o.setAttribute('aria-pressed', o.dataset.spot === name));
+  tourShot = spots[name]; yaw.target = 0; pitch.target = 0;
+}
+spotBtns.forEach(b => b.addEventListener('click', () => pickSpot(b.dataset.spot)));
+const shotOf = s => s.dataset.cam === 'tour' ? tourShot : shots[s.dataset.cam];
+let current = 'hero';
+function scrollShot() {
+  const vh = canvas.clientHeight, mid = vh / 2;
+  for (let i = 0; i < sections.length; i++) {
+    const r = sections[i].getBoundingClientRect();
+    if (r.bottom >= mid || i === sections.length - 1) {
+      const next = sections[i + 1];
+      // stay = 1 while this section's bottom is half a screen below the middle, 0 when it reaches it
+      const stay = next ? THREE.MathUtils.smoothstep(r.bottom, mid, mid + vh * 0.5) : 1;
+      current = sections[i].dataset.cam;
+      const a = shotOf(sections[i]), b = next ? shotOf(next) : a;
+      return { p: a.p.clone().lerp(b.p, 1 - stay), t: a.t.clone().lerp(b.t, 1 - stay) };
+    }
+  }
+}
+
+// drag on any empty spot of the page to orbit the house, with inertia
+const yaw = { v: 0, target: 0 }, pitch = { v: 0, target: 0 };
+let drag = null, vel = 0;
+const interactive = el => el.closest('a,button,input,select,textarea,label,.glass,.pin');
+addEventListener('pointerdown', e => {
+  if (e.button !== 0 || interactive(e.target)) return;
+  drag = { x: e.clientX, y: e.clientY, yaw: yaw.target, pitch: pitch.target, t: performance.now(), lx: e.clientX };
+  document.body.classList.add('dragging');
+});
+addEventListener('pointermove', e => {
+  pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+  if (!drag) return;
+  yaw.target = drag.yaw + (e.clientX - drag.x) * 0.006;
+  pitch.target = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * 0.004, -0.35, 0.5);
+  const now = performance.now(); vel = (e.clientX - drag.lx) / Math.max(now - drag.t, 1) * 0.05; drag.lx = e.clientX; drag.t = now;
+});
+const endDrag = () => { if (drag) { drag = null; document.body.classList.remove('dragging'); } };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+// dusk / night switch
+let night = 0, nightTarget = 0;
+const modeBtn = document.querySelector('.mode-btn');
+modeBtn.addEventListener('click', () => {
+  nightTarget = nightTarget ? 0 : 1;
+  modeBtn.setAttribute('aria-pressed', !!nightTarget);
+  modeBtn.querySelector('span').textContent = nightTarget ? 'Senja' : 'Malam';
+});
+
+// 3D pins on the house: click flies the tour camera there
+const pins = [...document.querySelectorAll('.pin')].map(el => ({ el, pos: V(...el.dataset.pos.split(',').map(Number)) }));
+pins.forEach(p => p.el.addEventListener('click', () => {
+  pickSpot(p.el.dataset.spot);
+  if (current !== 'tour') document.getElementById('tur').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+}));
+const tmp = new THREE.Vector3();
+function placePins() {
+  const show = current === 'hero' || current === 'tour';
+  const cards = show ? [...document.querySelectorAll(current === 'tour' ? '.tour .card > :not(.lead):not(.specs)' : '.hero .card')].filter(c => c.getClientRects().length).map(c => c.getBoundingClientRect()) : [];
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  for (const p of pins) {
+    tmp.copy(p.pos).project(camera);
+    const x = (tmp.x + 1) / 2 * w, y = (1 - tmp.y) / 2 * h;
+    const hidden = !show || tmp.z > 1 || x < 20 || x > w - 20 || y < 90 || y > h - 20 || cards.some(r => x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30);
+    p.el.classList.toggle('off', hidden);
+    p.el.tabIndex = hidden ? -1 : 0;
+    p.el.style.transform = `translate(${x}px, ${y}px)`;
+  }
+}
+
+const pointer = new THREE.Vector2();
+const camPos = shots.hero.p.clone(), camTgt = shots.hero.t.clone();
+camera.position.copy(camPos); camera.lookAt(camTgt);
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); composer?.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w / h < 0.8 ? 52 : 38; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+const duskSun = new THREE.Color(0xffd2a8), nightSun = new THREE.Color(0x8fa8ff);
+function frame() {
+  const t = clock.getElapsedTime();
+  const goal = scrollShot();
+
+  // inertia after release, then a slow drift back toward the framed shot
+  if (!drag && !reduce) { yaw.target += vel; vel *= 0.93; }
+  yaw.v += (yaw.target - yaw.v) * 0.08; pitch.v += (pitch.target - pitch.v) * 0.08;
+  const orbit = yaw.v + (reduce ? 0 : pointer.x * 0.12 + Math.sin(t * 0.12) * 0.04);
+  const off = goal.p.clone().sub(goal.t);
+  off.applyAxisAngle(V(0, 1, 0), -orbit);
+  const side = V(0, 1, 0).cross(off).normalize();
+  off.applyAxisAngle(side, pitch.v - (reduce ? 0 : pointer.y * 0.04));
+  const p = goal.t.clone().add(off);
+  p.y = Math.max(p.y, 0.8);
+  const ease = reduce ? 1 : 0.05;
+  camPos.lerp(p, ease); camTgt.lerp(goal.t, ease);
+  camera.position.copy(camPos); camera.lookAt(camTgt);
+
+  night += (nightTarget - night) * (reduce ? 1 : 0.04);
+  // the sky follows the sun; the environment map is rebuilt only while it moves
+  const elev = THREE.MathUtils.lerp(11, -5, night);
+  if (Math.abs(elev - sunElev) > 0.15) { sunElev = elev; setSun(sunElev, SUN_AZ); }
+  sun.position.copy(sunDir).multiplyScalar(80).add(camTgt); sun.target.position.copy(camTgt);
+  sun.color.copy(duskSun).lerp(nightSun, night); sun.intensity = 3.2 * (1 - night * 0.92);
+  Object.values(M).forEach(m => { if (m.lightMap) m.lightMapIntensity = LMI * (1 - night * 0.85); });
+  lamps.forEach(l => l.intensity = l.userData.base * (1 + night * 4));
+  M.warm.emissiveIntensity = 2 + night * 3;
+  poolLight.intensity = 0.6 + night * 8;
+  stars.material.opacity = night * 0.9;
+  renderer.toneMappingExposure = 0.5 + night * 0.4;
+  scene.fog.color.setRGB(0.72 - night * 0.66, 0.7 - night * 0.63, 0.71 - night * 0.6);
+  ocean.material.uniforms.sunDirection.value.copy(sunDir);
+
+  if (!reduce) {
+    poolNormals.offset.set(t * 0.02, t * 0.013);
+    ocean.material.uniforms.time.value = t * 0.5;
+    scene.userData.grassTime.value = t;
+  }
+  placePins();
+  composer ? composer.render() : renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+// show the scene once it draws, even if a model fails to load
+requestAnimationFrame(() => canvas.classList.add('ready'));
+
+// glass panels: light follows the cursor; buttons lean toward it
+document.querySelectorAll('.glass').forEach(g => g.addEventListener('pointermove', e => {
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', `${e.clientX - r.left}px`); g.style.setProperty('--my', `${e.clientY - r.top}px`);
+}));
+if (!reduce && matchMedia('(hover: hover)').matches) document.querySelectorAll('.btn').forEach(b => {
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.15}px ${(e.clientY - r.top - r.height / 2) * 0.25}px`; });
+  b.addEventListener('pointerleave', () => b.style.translate = '');
+});
+</script>
+</body>
+</html>

@@ -299,7 +299,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
     <div class="head reveal">
       <div class="eyebrow">Projects</div>
       <h2>Things I've built</h2>
-      <p>Every project was built from scratch, and nine of them have a live demo you can try right now.</p>
+      <p>Every project was built from scratch, and ten of them have a live demo you can try right now.</p>
     </div>
     <div class="projects">
 
@@ -324,6 +324,31 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
           <div class="links">
             <a class="btn primary" href="https://crypto-risk-assessment.vercel.app/" data-wake="https://crypto-risk-assessment.onrender.com/health" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
             <a class="btn" href="https://github.com/istu2174/crypto-risk-assessment" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-arunika">
+        <div class="media">
+        <a class="shot" href="https://istu2174.github.io/arunika/" target="_blank" rel="noopener" aria-label="Open demo: Arunika Estate">
+          <div class="bar"><span>istu2174.github.io/arunika</span></div>
+          <div class="img"><img src="img/arunika-desktop.jpg" alt="Arunika Estate home page: a white two-storey villa with a pool on a cliff above the sea, behind clear glass panels" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#b9c6cc"><img src="img/arunika-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Property · 3D</div>
+          <h3>Arunika Estate</h3>
+          <p>Landing page for a property agency. Visitors walk around a villa in 3D before they book a site visit.</p>
+          <ul>
+            <li>The villa is modelled in Blender, and its sky light and bounce light are baked with Cycles into one lightmap</li>
+            <li>Live sun, physical sky, a reflective sea, a cliff and beach, and 110,000 grass blades that move in the wind</li>
+            <li>Drag to orbit, click pins on the house to fly the camera there, and switch between dusk and night</li>
+          </ul>
+          <div class="stack"><span>Three.js</span><span>Blender</span><span>GLSL</span><span>HTML/CSS</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://istu2174.github.io/arunika/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/istu2174.github.io/tree/main/arunika" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
           </div>
         </div>
       </article>
@@ -864,7 +889,12 @@ document.querySelectorAll('[data-wake]').forEach(a => a.addEventListener('click'
 // Ganti bahasa EN/ID: tukar teks node yang ada di kamus. Default Inggris, pilihan disimpan di browser.
 const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
-"Every project was built from scratch, and nine of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan sembilan di antaranya punya demo live yang bisa langsung dicoba.",
+"Every project was built from scratch, and ten of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan sepuluh di antaranya punya demo live yang bisa langsung dicoba.",
+"Property · 3D": "Properti · 3D",
+"Landing page for a property agency. Visitors walk around a villa in 3D before they book a site visit.": "Landing page untuk agency properti. Pengunjung bisa mengitari villa dalam 3D sebelum memesan survei lokasi.",
+"The villa is modelled in Blender, and its sky light and bounce light are baked with Cycles into one lightmap": "Villa dimodelkan di Blender, lalu cahaya langit dan pantulannya di-bake dengan Cycles ke satu lightmap",
+"Live sun, physical sky, a reflective sea, a cliff and beach, and 110,000 grass blades that move in the wind": "Matahari real-time, langit fisik, laut yang memantulkan cahaya, tebing dan pantai, serta 110.000 helai rumput yang bergoyang tertiup angin",
+"Drag to orbit, click pins on the house to fly the camera there, and switch between dusk and night": "Seret untuk memutar, klik titik di rumah untuk menerbangkan kamera ke sana, dan ganti suasana senja atau malam",
 "Invitation · Motion": "Undangan · Motion",
 "Digital invitation template for weddings, engagements, and birthdays. One data object fills the whole page, and the link picks the event type.": "Template undangan digital untuk pernikahan, lamaran, dan ulang tahun. Satu objek data mengisi seluruh halaman, dan link menentukan jenis acaranya.",
 "A wax-seal envelope opens, then the camera flies through the arch into the card; reduced-motion users get a plain fade": "Amplop bersegel lilin terbuka, lalu kamera menembus lengkungan masuk ke kartu; pengguna reduced-motion mendapat transisi pudar biasa",
