@@ -99,7 +99,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
 .project{--g:linear-gradient(160deg,#ffc56b,#a7d6f7 34%,#5a3bd6 72%,#a9a6ff);counter-increment:p;position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center;padding:34px 92px 34px 34px;border-radius:120px 26px 26px 26px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box;border:3px solid transparent}
 .project:nth-child(3n+2){--g:linear-gradient(160deg,#c9f66b,#4a9a2c 34%,#f0605c 70%,#a9a6ff)}
 .project:nth-child(3n){--g:linear-gradient(160deg,#f6948c,#ffc56b 36%,#3fd8cf 70%,#4f92f5)}
-.project::after{content:counter(p,decimal-leading-zero) " / 13";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
+.project::after{content:counter(p,decimal-leading-zero) " / 14";/* shortcut: total ditulis manual, ubah kalau jumlah proyek berubah */
   position:absolute;inset:-3px -3px -3px auto;width:62px;display:grid;place-items:center;writing-mode:vertical-rl;border-radius:0 26px 26px 0;background:var(--g);color:#111;font:800 1.25rem/1 var(--display);font-stretch:125%}
 .media{position:relative;padding:0 6% 6% 0}
 .shot{display:block;border-radius:14px;overflow:hidden;background:#222}
@@ -287,8 +287,8 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
   <div class="wrap">
     <div class="head reveal"><h2>So far, in numbers</h2></div>
     <div class="facts">
-      <div><b class="num" data-n="13">13</b><span>web projects</span></div>
-      <div><b class="num" data-n="12">12</b><span>live demos</span></div>
+      <div><b class="num" data-n="14">14</b><span>web projects</span></div>
+      <div><b class="num" data-n="13">13</b><span>live demos</span></div>
       <div><b class="num" data-n="2">2</b><span>IT internships</span></div>
     </div>
   </div>
@@ -299,7 +299,7 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
     <div class="head reveal">
       <div class="eyebrow">Projects</div>
       <h2>Things I've built</h2>
-      <p>Every project was built from scratch, and twelve of them have a live demo you can try right now.</p>
+      <p>Every project was built from scratch, and thirteen of them have a live demo you can try right now.</p>
     </div>
     <div class="projects">
 
@@ -324,6 +324,31 @@ h1{font-size:clamp(2.3rem,6.3vw,5.4rem);margin:22px 0 0}
           <div class="links">
             <a class="btn primary" href="https://crypto-risk-assessment.vercel.app/" data-wake="https://crypto-risk-assessment.onrender.com/health" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
             <a class="btn" href="https://github.com/istu2174/crypto-risk-assessment" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project reveal" id="p-laju">
+        <div class="media">
+        <a class="shot" href="https://istu2174.github.io/laju-rental/" target="_blank" rel="noopener" aria-label="Open demo: LAJU Rental">
+          <div class="bar"><span>istu2174.github.io/laju-rental</span></div>
+          <div class="img"><img src="img/laju-rental-desktop.jpg" alt="LAJU Rental home page: bold headline on a dark banner with three motorbike cards showing Honda Vario, Beat, and NMax with daily prices" loading="lazy" width="1600" height="1000"></div>
+        </a>
+        <div class="phone" aria-hidden="true" style="--sb:#1a1a1a"><img src="img/laju-rental-hp.jpg" alt="" loading="lazy"></div>
+        </div>
+        <div>
+          <div class="meta"><span class="tag live">Live demo</span>Rental · Motors</div>
+          <h3>LAJU Rental</h3>
+          <p>Motorcycle rental site for tourists and daily commuters. Visitors pick a bike, choose dates, and book in minutes; owners manage fleet, prices and calendars from a dashboard.</p>
+          <ul>
+            <li>Real-time availability: booking holds the motor for 15 minutes while the guest pays, so two people cannot book the same unit at once</li>
+            <li>Owner dashboard with revenue chart, fleet utilization, and a calendar that blocks dates when a motor is rented or under maintenance</li>
+            <li>Payment simulation via Supabase Edge Function, QRIS code generated on the fly, and booking confirmation sent through WhatsApp (Fonnte) and email</li>
+          </ul>
+          <div class="stack"><span>Supabase</span><span>PostgreSQL</span><span>Edge Functions</span><span>Recharts</span></div>
+          <div class="links">
+            <a class="btn primary" href="https://istu2174.github.io/laju-rental/" target="_blank" rel="noopener">Live demo<svg><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://github.com/istu2174/istu2174.github.io/tree/main/laju-rental" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>Source code</a>
           </div>
         </div>
       </article>
@@ -939,8 +964,14 @@ document.querySelectorAll('[data-wake]').forEach(a => a.addEventListener('click'
 // Ganti bahasa EN/ID: tukar teks node yang ada di kamus. Default Inggris, pilihan disimpan di browser.
 const ID = {
 "Informatics Engineering graduate from Universitas Bina Darma. I build web apps from scratch to production: designing the database, writing the backend with role-based access, and building clean interfaces that work on desktop and mobile.": "Lulusan Teknik Informatika Universitas Bina Darma. Saya membangun aplikasi web dari nol sampai online: merancang database, menulis backend dengan hak akses per role, lalu membuat tampilan yang rapi di laptop maupun HP.",
-"Every project was built from scratch, and twelve of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan dua belas di antaranya punya demo live yang bisa langsung dicoba.",
+"Every project was built from scratch, and thirteen of them have a live demo you can try right now.": "Semua proyek dibuat dari nol, dan tiga belas di antaranya punya demo live yang bisa langsung dicoba.",
 "Booking · 3D": "Booking · 3D",
+"Rental · Motors": "Rental · Motor",
+"LAJU Rental home page: bold headline on a dark banner with three motorbike cards showing Honda Vario, Beat, and NMax with daily prices": "Halaman utama LAJU Rental: judul tebal di atas spanduk gelap, di samping tiga kartu motor Honda Vario, Beat, dan NMax beserta harga harian",
+"Motorcycle rental site for tourists and daily commuters. Visitors pick a bike, choose dates, and book in minutes; owners manage fleet, prices and calendars from a dashboard.": "Situs rental motor untuk wisatawan dan komuter harian. Pengunjung memilih motor, menentukan tanggal, dan booking dalam hitungan menit; pemilik mengelola armada, harga, dan kalender dari dashboard.",
+"Real-time availability: booking holds the motor for 15 minutes while the guest pays, so two people cannot book the same unit at once": "Ketersediaan real-time: booking menahan motor 15 menit selama tamu bayar, jadi dua orang tidak bisa booking unit yang sama bersamaan",
+"Owner dashboard with revenue chart, fleet utilization, and a calendar that blocks dates when a motor is rented or under maintenance": "Dashboard pemilik dengan grafik pendapatan, utilisasi armada, dan kalender yang memblokir tanggal saat motor disewa atau maintenance",
+"Payment simulation via Supabase Edge Function, QRIS code generated on the fly, and booking confirmation sent through WhatsApp (Fonnte) and email": "Simulasi pembayaran lewat Supabase Edge Function, kode QRIS dibuat otomatis, dan konfirmasi booking terkirim via WhatsApp (Fonnte) dan email",
 "Rating site for food UMKM: warung, street snacks, coffee carts and home caterers. Sellers list their place in a few minutes, buyers rate taste, quality and service, and the best-rated places of the week make the weekly top list.": "Situs rating untuk UMKM kuliner: warung, jajanan, gerobak kopi, dan katering rumahan. Penjual mendaftarkan usahanya dalam beberapa menit, pembeli menilai rasa, kualitas, dan pelayanan, lalu yang ratingnya tertinggi minggu itu masuk Top Mingguan.",
 "Accounts are built in Postgres (bcrypt passwords, hashed session tokens, lockout after eight wrong tries), so one account rates, comments and lists a business from any device": "Akun dibuat sendiri di Postgres (kata sandi bcrypt, token sesi di-hash, terkunci setelah delapan kali salah), jadi satu akun bisa memberi rating, berkomentar, dan mendaftarkan usaha dari perangkat mana pun",
 "One rating per account per place, editable, and owners cannot rate their own place; comments are unlimited with replies, and the owner's replies are marked": "Satu rating per akun per UMKM dan bisa diubah, pemilik tidak bisa menilai usahanya sendiri; komentar tidak dibatasi dan bisa saling balas, dengan tanda khusus untuk balasan pemilik",
